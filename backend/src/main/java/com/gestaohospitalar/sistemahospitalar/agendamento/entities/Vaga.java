@@ -19,6 +19,7 @@ public class Vaga implements Serializable {
     private Long id;
     private LocalDateTime inicio;
     private LocalDateTime fim;
+    @Enumerated(EnumType.STRING)
     private EstadoVaga estado;
     @Version
     private Long versao;
@@ -34,13 +35,14 @@ public class Vaga implements Serializable {
     public Vaga() {
     }
 
-    public Vaga(Long id, LocalDateTime inicio, LocalDateTime fim, EstadoVaga estado, Long versao, Medico medico) {
+    public Vaga(Long id, LocalDateTime inicio, LocalDateTime fim, EstadoVaga estado, Long versao, HorarioTrabalho horarioTrabalho) {
         this.id = id;
         this.inicio = inicio;
         this.fim = fim;
         this.estado = estado;
         this.versao = versao;
-        this.medico = medico;
+        this.horarioTrabalho = horarioTrabalho;
+        this.medico = horarioTrabalho.getMedico();
     }
 
     public Long getId() {

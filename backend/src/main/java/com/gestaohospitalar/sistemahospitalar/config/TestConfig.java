@@ -1,16 +1,26 @@
 package com.gestaohospitalar.sistemahospitalar.config;
 
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
+import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
+import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Morada;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.EspecialidadeRepository;
+import com.gestaohospitalar.sistemahospitalar.identidade.repository.MedicoRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.PacienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Arrays;
 
 @Configuration
@@ -21,6 +31,12 @@ public class TestConfig implements CommandLineRunner {
     private PacienteRepository pacienteRepository;
     @Autowired
     private EspecialidadeRepository especialidadeRepo;
+    @Autowired
+    private MedicoRepository medicoRepo;
+    @Autowired
+    private HorarioTrabalhoRepository horarioTrabalhoRepo;
+    @Autowired
+    private VagaRepository vagaRepo;
 
     @Override
     public void run(String... args) throws Exception {
@@ -35,5 +51,27 @@ public class TestConfig implements CommandLineRunner {
         Especialidade e1 = new Especialidade(null, "Cardiologia");
 
         especialidadeRepo.save(e1);
+
+        Medico med1 = new Medico(null, "Henrique", "henrique@gmail.com", "1010", true, "131622");
+        Medico med2 = new Medico(null, "Jony", "jony@gmail.com", "1010", true, "111322");
+
+
+        medicoRepo.saveAll(Arrays.asList(med1, med2));
+
+        HorarioTrabalho h1 = new HorarioTrabalho(null, DayOfWeek.SUNDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
+        HorarioTrabalho h2 = new HorarioTrabalho(null, DayOfWeek.MONDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
+        HorarioTrabalho h3 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
+
+        HorarioTrabalho h4 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med2);
+        HorarioTrabalho h5 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med2);
+
+
+        horarioTrabalhoRepo.saveAll(Arrays.asList(h1,h2,h3,h4,h5));
+
+        Vaga v1 = new Vaga(null, LocalDateTime.parse("2026-11-29T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, 1L, h1);
+        Vaga v2 = new Vaga(null, LocalDateTime.parse("2026-11-30T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, 1L, h5);
+
+
+        vagaRepo.saveAll(Arrays.asList(v1,v2));
     }
 }

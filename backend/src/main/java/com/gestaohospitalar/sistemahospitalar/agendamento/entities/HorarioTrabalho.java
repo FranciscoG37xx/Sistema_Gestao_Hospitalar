@@ -32,7 +32,8 @@ public class HorarioTrabalho implements Serializable {
 
     private HorarioTrabalho() {}
 
-    public HorarioTrabalho(DayOfWeek diaSemana, LocalTime horaInicio, LocalTime horaFim, int duracaoConsulta, boolean ativo, Medico medico) {
+    public HorarioTrabalho(Long id, DayOfWeek diaSemana, LocalTime horaInicio, LocalTime horaFim, int duracaoConsulta, boolean ativo, Medico medico) {
+        this.id = id;
         this.diaSemana = diaSemana;
         this.horaInicio = horaInicio;
         this.horaFim = horaFim;
@@ -73,15 +74,16 @@ public class HorarioTrabalho implements Serializable {
         return vaga;
     }
 
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         HorarioTrabalho that = (HorarioTrabalho) o;
-        return duracaoConsulta == that.duracaoConsulta && ativo == that.ativo && diaSemana == that.diaSemana && Objects.equals(horaInicio, that.horaInicio) && Objects.equals(horaFim, that.horaFim);
+        return Objects.equals(id, that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(diaSemana, horaInicio, horaFim, duracaoConsulta, ativo);
+        return Objects.hashCode(id);
     }
 }
