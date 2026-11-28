@@ -1,9 +1,12 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -15,6 +18,12 @@ public class Medico extends ProfissionalSaude{
     @JoinTable(name = "tb_medico_especialidade")
     private Set<Especialidade> especialidade = new HashSet<>();
 
+    @OneToMany(mappedBy = "medico")
+    private Set<Vaga> vaga = new HashSet<>();
+
+    @OneToMany(mappedBy = "medico")
+    private Set<HorarioTrabalho> horarioTrabalho = new HashSet<>();
+
     public Medico() {}
 
     public Medico(Long id, String nome, String email, String passwordHash, boolean ativo, String numeroCelula) {
@@ -23,5 +32,13 @@ public class Medico extends ProfissionalSaude{
 
     public Set<Especialidade> getEspecialidade() {
         return especialidade;
+    }
+
+    public Set<Vaga> getVaga() {
+        return vaga;
+    }
+
+    public Set<HorarioTrabalho> getHorarioTrabalho() {
+        return horarioTrabalho;
     }
 }
