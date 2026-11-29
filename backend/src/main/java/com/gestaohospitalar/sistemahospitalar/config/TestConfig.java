@@ -56,6 +56,7 @@ public class TestConfig implements CommandLineRunner {
         Medico med2 = new Medico(null, "Jony", "jony@gmail.com", "1010", true, "111322");
 
 
+
         medicoRepo.saveAll(Arrays.asList(med1, med2));
 
         HorarioTrabalho h1 = new HorarioTrabalho(null, DayOfWeek.SUNDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
@@ -68,8 +69,8 @@ public class TestConfig implements CommandLineRunner {
 
         horarioTrabalhoRepo.saveAll(Arrays.asList(h1,h2,h3,h4,h5));
 
-        Vaga v1 = new Vaga(null, LocalDateTime.parse("2026-11-29T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, 1L, h1);
-        Vaga v2 = new Vaga(null, LocalDateTime.parse("2026-11-30T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, 1L, h5);
+        Vaga v1 = new Vaga(null, LocalDateTime.parse("2026-11-29T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, h1);
+        Vaga v2 = new Vaga(null, LocalDateTime.parse("2026-11-30T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, h5);
 
 
         vagaRepo.saveAll(Arrays.asList(v1,v2));

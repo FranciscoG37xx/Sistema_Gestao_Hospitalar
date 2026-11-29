@@ -1,5 +1,6 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import jakarta.persistence.*;
 
@@ -27,6 +28,7 @@ public class HorarioTrabalho implements Serializable {
     @JoinColumn(name = "medico_id")
     private Medico medico;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "horarioTrabalho")
     private Set<Vaga> vaga = new HashSet<>();
 

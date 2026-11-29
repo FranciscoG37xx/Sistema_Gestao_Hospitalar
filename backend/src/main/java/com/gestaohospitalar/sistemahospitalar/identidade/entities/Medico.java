@@ -1,5 +1,6 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
@@ -14,13 +15,16 @@ import java.util.Set;
 @Entity
 public class Medico extends ProfissionalSaude{
 
+
     @ManyToMany
     @JoinTable(name = "tb_medico_especialidade")
     private Set<Especialidade> especialidade = new HashSet<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "medico")
     private Set<Vaga> vaga = new HashSet<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "medico")
     private Set<HorarioTrabalho> horarioTrabalho = new HashSet<>();
 

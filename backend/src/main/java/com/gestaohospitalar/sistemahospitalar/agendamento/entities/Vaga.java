@@ -28,6 +28,7 @@ public class Vaga implements Serializable {
     @JoinColumn(name = "medico_id")
     private Medico medico;
 
+
     @ManyToOne
     @JoinColumn(name = "horario_trabalho_id")
     private HorarioTrabalho horarioTrabalho;
@@ -35,12 +36,11 @@ public class Vaga implements Serializable {
     public Vaga() {
     }
 
-    public Vaga(Long id, LocalDateTime inicio, LocalDateTime fim, EstadoVaga estado, Long versao, HorarioTrabalho horarioTrabalho) {
+    public Vaga(Long id, LocalDateTime inicio, LocalDateTime fim, EstadoVaga estado, HorarioTrabalho horarioTrabalho) {
         this.id = id;
         this.inicio = inicio;
         this.fim = fim;
         this.estado = estado;
-        this.versao = versao;
         this.horarioTrabalho = horarioTrabalho;
         this.medico = horarioTrabalho.getMedico();
     }
@@ -81,16 +81,8 @@ public class Vaga implements Serializable {
         return versao;
     }
 
-    public void setVersao(Long versao) {
-        this.versao = versao;
-    }
-
     public Medico getMedico() {
         return medico;
-    }
-
-    public void setMedico(Medico medico) {
-        this.medico = medico;
     }
 
     public HorarioTrabalho getHorarioTrabalho() {
