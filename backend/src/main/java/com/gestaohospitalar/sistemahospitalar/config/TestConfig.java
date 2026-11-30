@@ -63,12 +63,12 @@ public class TestConfig implements CommandLineRunner {
 
         medicoRepo.saveAll(Arrays.asList(med1, med2));
 
-        HorarioTrabalho h1 = new HorarioTrabalho(null, DayOfWeek.MONDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
-        HorarioTrabalho h2 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
-        HorarioTrabalho h3 = new HorarioTrabalho(null, DayOfWeek.WEDNESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med1);
+        HorarioTrabalho h1 = new HorarioTrabalho(null, DayOfWeek.MONDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med1);
+        HorarioTrabalho h2 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med1);
+        HorarioTrabalho h3 = new HorarioTrabalho(null, DayOfWeek.WEDNESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med1);
 
-        HorarioTrabalho h4 = new HorarioTrabalho(null, DayOfWeek.WEDNESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med2);
-        HorarioTrabalho h5 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 60, true, med2);
+        HorarioTrabalho h4 = new HorarioTrabalho(null, DayOfWeek.WEDNESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med2);
+        HorarioTrabalho h5 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med2);
 
 
         horarioTrabalhoRepo.saveAll(Arrays.asList(h1,h2,h3,h4,h5));
