@@ -49,13 +49,17 @@ public class TestConfig implements CommandLineRunner {
         pacienteRepository.saveAll(Arrays.asList(p1, p2));
 
         Especialidade e1 = new Especialidade(null, "Cardiologia");
+        Especialidade e2 = new Especialidade(null, "Pneumologia");
 
-        especialidadeRepo.save(e1);
+
+        especialidadeRepo.saveAll(Arrays.asList(e1, e2));
 
         Medico med1 = new Medico(null, "Henrique", "henrique@gmail.com", "1010", true, "131622");
         Medico med2 = new Medico(null, "Jony", "jony@gmail.com", "1010", true, "111322");
 
 
+        med1.getEspecialidade().add(e1);
+        med2.getEspecialidade().add(e2);
 
         medicoRepo.saveAll(Arrays.asList(med1, med2));
 

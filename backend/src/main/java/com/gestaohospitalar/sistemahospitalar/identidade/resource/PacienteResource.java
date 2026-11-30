@@ -1,6 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.resource;
 
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/patients")
@@ -19,15 +21,16 @@ public class PacienteResource {
     private PacienteService service;
 
     @GetMapping
-    public ResponseEntity<List<Paciente>> findAll() {
+    public ResponseEntity<List<PacienteDTO>> findAll() {
         List<Paciente> list = service.findAll();
-        return ResponseEntity.ok().body(list);
+        List<PacienteDTO> listDto = list.stream().map(x -> new PacienteDTO(x)).collect(Collectors.toList());
+        return ResponseEntity.ok().body(listDto);
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Paciente> findById(@PathVariable Long id) {
+    public ResponseEntity<PacienteDTO> findById(@PathVariable Long id) {
         Paciente obj = service.findById(id);
-        return ResponseEntity.ok().body(obj);
+        return ResponseEntity.ok().body(new PacienteDTO(obj));
     }
 
 

@@ -24,9 +24,9 @@ public class VagaResource {
     @Autowired
     private VagaService service;
 
-    @GetMapping(value = "/doctor/{id}/{inicioDia}")
-    public ResponseEntity<List<Vaga>> findByMedicoId(@PathVariable Long id, @PathVariable LocalDate inicioDia) {
-        List<Vaga> obj = service.findByMedicoIdAndEstadoAndInicioBetween(id, inicioDia);
+    @GetMapping(value = "/doctor/{id}/{data}")
+    public ResponseEntity<List<Vaga>> findByMedicoId(@PathVariable Long id, @PathVariable LocalDate data) {
+        List<Vaga> obj = service.findByMedicoIdAndEstadoAndInicioBetween(id, data);
         return ResponseEntity.ok().body(obj);
     }
 }

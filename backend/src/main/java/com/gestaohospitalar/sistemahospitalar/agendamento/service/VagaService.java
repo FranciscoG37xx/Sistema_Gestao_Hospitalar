@@ -19,8 +19,8 @@ public class VagaService {
     @Autowired
     private VagaRepository repo;
 
-    public List<Vaga> findByMedicoIdAndEstadoAndInicioBetween(Long id, LocalDate inicioDia) {
-        List<Vaga> obj = repo.findByMedicoIdAndEstadoAndInicioBetween(id, EstadoVaga.LIVRE, inicioDia.atStartOfDay(), inicioDia.atTime(LocalTime.MAX));
+    public List<Vaga> findByMedicoIdAndEstadoAndInicioBetween(Long id, LocalDate data) {
+        List<Vaga> obj = repo.findByMedicoIdAndEstadoAndInicioBetween(id, EstadoVaga.LIVRE, data.atStartOfDay(), data.atTime(LocalTime.MAX));
         return obj;
     }
 }
