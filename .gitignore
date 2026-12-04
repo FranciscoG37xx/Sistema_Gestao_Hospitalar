@@ -31,3 +31,5 @@ build/
 
 ### VS Code ###
 .vscode/
+frontend_desktop/target/
+frontend_desktop/javafx-libs/
