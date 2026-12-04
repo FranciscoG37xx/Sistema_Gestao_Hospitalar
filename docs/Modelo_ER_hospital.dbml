@@ -1,0 +1,357 @@
+Table utilizador {
+  id bigint [pk, increment]
+  nome varchar(150) [not null]
+  email varchar(190) [unique, not null]
+  password_hash varchar(100) [not null]
+  ativo boolean [not null]
+  perfil varchar(20) [not null]
+  Note: 'pacote identidade'
+}
+
+Table paciente {
+  id bigint [pk]
+  numero_utente varchar(20) [unique, not null]
+  data_nascimento date [not null]
+  nif varchar(9) [unique]
+  telefone varchar(20)
+  rua varchar(150)
+  codigo_postal varchar(10)
+  localidade varchar(80)
+  Note: 'pacote identidade'
+}
+
+Table profissional_saude {
+  id bigint [pk]
+  numero_cedula varchar(20) [unique, not null]
+  Note: 'pacote identidade'
+}
+
+Table medico {
+  id bigint [pk]
+  Note: 'pacote identidade'
+}
+
+Table enfermeiro {
+  id bigint [pk]
+  Note: 'pacote identidade'
+}
+
+Table especialidade {
+  id bigint [pk, increment]
+  nome varchar(100) [unique, not null]
+  Note: 'pacote identidade'
+}
+
+Table medico_especialidade {
+  medico_id bigint [pk]
+  especialidade_id bigint [pk]
+  Note: 'pacote identidade'
+}
+
+Table sessao {
+  token varchar(64) [pk]
+  utilizador_id bigint [not null]
+  inicio datetime [not null]
+  ultima_atividade datetime [not null]
+  Note: 'pacote identidade'
+}
+
+Table registo_acesso {
+  id bigint [pk, increment]
+  utilizador_id bigint [not null]
+  processo_clinico_id bigint
+  data_hora datetime [not null]
+  acao varchar(50) [not null]
+  recurso varchar(200) [not null]
+  permitido boolean [not null]
+  Note: 'pacote identidade'
+}
+
+Table horario_trabalho {
+  id bigint [pk, increment]
+  medico_id bigint [not null]
+  dia_semana varchar(9) [not null]
+  hora_inicio time [not null]
+  hora_fim time [not null]
+  duracao_consulta_min int [not null]
+  ativo boolean [not null]
+  Note: 'pacote agendamento'
+}
+
+Table vaga {
+  id bigint [pk, increment]
+  medico_id bigint [not null]
+  horario_trabalho_id bigint
+  inicio datetime [not null]
+  fim datetime [not null]
+  estado varchar(10) [not null]
+  versao bigint [not null]
+  Note: 'pacote agendamento'
+}
+
+Table consulta {
+  id bigint [pk, increment]
+  paciente_id bigint [not null]
+  medico_id bigint [not null]
+  vaga_id bigint [not null]
+  estado varchar(25) [not null]
+  criada_em datetime [not null]
+  lembrete_enviado boolean [not null]
+  vaga_ocupada_id bigint [unique]
+  Note: 'pacote agendamento'
+}
+
+Table pedido_lista_espera {
+  id bigint [pk, increment]
+  paciente_id bigint [not null]
+  medico_id bigint
+  especialidade_id bigint
+  consulta_id bigint [unique]
+  data_pedido datetime [not null]
+  data_inicio date [not null]
+  data_fim date [not null]
+  estado varchar(10) [not null]
+  Note: 'pacote agendamento'
+}
+
+Table processo_clinico {
+  id bigint [pk, increment]
+  paciente_id bigint [unique, not null]
+  numero_processo varchar(20) [unique, not null]
+  data_abertura date [not null]
+  Note: 'pacote clinico'
+}
+
+Table atribuicao_clinica {
+  id bigint [pk, increment]
+  profissional_id bigint [not null]
+  processo_clinico_id bigint [not null]
+  data_inicio date [not null]
+  data_fim date
+  Note: 'pacote clinico'
+}
+
+Table nota_clinica {
+  id bigint [pk, increment]
+  processo_clinico_id bigint [not null]
+  medico_id bigint [not null]
+  consulta_id bigint
+  texto text [not null]
+  criada_em datetime [not null]
+  Note: 'pacote clinico'
+}
+
+Table revisao_nota {
+  id bigint [pk, increment]
+  nota_clinica_id bigint [not null]
+  texto_anterior text [not null]
+  alterada_em datetime [not null]
+  Note: 'pacote clinico'
+}
+
+Table diagnostico {
+  id bigint [pk, increment]
+  processo_clinico_id bigint [not null]
+  medico_id bigint [not null]
+  codigo_cid varchar(10) [not null]
+  descricao varchar(255) [not null]
+  data date [not null]
+  Note: 'pacote clinico'
+}
+
+Table alergia {
+  id bigint [pk, increment]
+  processo_clinico_id bigint [not null]
+  substancia_id bigint [not null]
+  gravidade varchar(10) [not null]
+  observacoes varchar(500)
+  Note: 'pacote clinico'
+}
+
+Table substancia {
+  id bigint [pk, increment]
+  nome varchar(150) [unique, not null]
+  Note: 'pacote prescricao'
+}
+
+Table medicamento {
+  id bigint [pk, increment]
+  nome varchar(150) [not null]
+  dosagem varchar(50) [not null]
+  dose_max_diaria_mg int [not null]
+  Note: 'pacote prescricao'
+}
+
+Table medicamento_substancia {
+  medicamento_id bigint [pk]
+  substancia_id bigint [pk]
+  Note: 'pacote prescricao'
+}
+
+Table prescricao {
+  id bigint [pk, increment]
+  processo_clinico_id bigint [not null]
+  medico_id bigint [not null]
+  consulta_id bigint [not null]
+  data_emissao datetime
+  validade date
+  estado varchar(12) [not null]
+  renovavel boolean [not null]
+  Note: 'pacote prescricao'
+}
+
+Table linha_prescricao {
+  id bigint [pk, increment]
+  prescricao_id bigint [not null]
+  medicamento_id bigint [not null]
+  dose varchar(50) [not null]
+  posologia varchar(150) [not null]
+  duracao_dias int [not null]
+  Note: 'pacote prescricao'
+}
+
+Table pedido_renovacao {
+  id bigint [pk, increment]
+  paciente_id bigint [not null]
+  prescricao_id bigint [not null]
+  medico_id bigint
+  nova_prescricao_id bigint [unique]
+  data_pedido datetime [not null]
+  estado varchar(10) [not null]
+  data_decisao datetime
+  motivo_recusa varchar(500)
+  Note: 'pacote prescricao'
+}
+
+Table interacao {
+  id bigint [pk, increment]
+  substancia_a_id bigint [not null]
+  substancia_b_id bigint [not null]
+  nivel varchar(12) [not null]
+  descricao varchar(500) [not null]
+  Note: 'pacote validacao'
+}
+
+Table alerta_clinico {
+  id bigint [pk, increment]
+  prescricao_id bigint [not null]
+  justificado_por_id bigint
+  mensagem varchar(500) [not null]
+  nivel varchar(12) [not null]
+  regra varchar(60) [not null]
+  justificacao varchar(1000)
+  confirmado_em datetime
+  Note: 'pacote validacao'
+}
+
+Table requisicao_exame {
+  id bigint [pk, increment]
+  processo_clinico_id bigint [not null]
+  consulta_id bigint [not null]
+  medico_id bigint [not null]
+  tipo varchar(15) [not null]
+  descricao varchar(500) [not null]
+  data_requisicao datetime [not null]
+  estado varchar(10) [not null]
+  Note: 'pacote exames'
+}
+
+Table resultado_exame {
+  id bigint [pk, increment]
+  requisicao_exame_id bigint [unique, not null]
+  data_resultado datetime [not null]
+  relatorio text
+  ficheiro_anexo varchar(255)
+  Note: 'pacote exames'
+}
+
+Table atestado {
+  id bigint [pk, increment]
+  consulta_id bigint [unique, not null]
+  data_emissao datetime [not null]
+  tipo varchar(15) [not null]
+  Note: 'pacote documentos'
+}
+
+Table copia_seguranca {
+  id bigint [pk, increment]
+  data_hora datetime [not null]
+  localizacao varchar(255) [not null]
+  estado varchar(10) [not null]
+  Note: 'pacote infraestrutura'
+}
+
+Table notificacao {
+  id bigint [pk, increment]
+  utilizador_id bigint [not null]
+  tipo varchar(25) [not null]
+  prioridade varchar(10) [not null]
+  titulo varchar(150) [not null]
+  mensagem varchar(500) [not null]
+  link varchar(255)
+  criada_em datetime [not null]
+  lida boolean [not null]
+  Note: 'pacote notificacoes'
+}
+
+Table preferencia_notificacao {
+  id bigint [pk, increment]
+  utilizador_id bigint [not null]
+  tipo varchar(25) [not null]
+  via_app boolean [not null]
+  via_email boolean [not null]
+  Note: 'pacote notificacoes'
+}
+
+Ref: resultado_exame.requisicao_exame_id - requisicao_exame.id
+Ref: profissional_saude.id - utilizador.id
+Ref: preferencia_notificacao.utilizador_id > utilizador.id
+Ref: horario_trabalho.medico_id > medico.id
+Ref: medico.id - profissional_saude.id
+Ref: atribuicao_clinica.processo_clinico_id > processo_clinico.id
+Ref: atribuicao_clinica.profissional_id > profissional_saude.id
+Ref: diagnostico.medico_id > medico.id
+Ref: diagnostico.processo_clinico_id > processo_clinico.id
+Ref: requisicao_exame.consulta_id > consulta.id
+Ref: requisicao_exame.medico_id > medico.id
+Ref: requisicao_exame.processo_clinico_id > processo_clinico.id
+Ref: vaga.horario_trabalho_id > horario_trabalho.id
+Ref: vaga.medico_id > medico.id
+Ref: registo_acesso.processo_clinico_id > processo_clinico.id
+Ref: registo_acesso.utilizador_id > utilizador.id
+Ref: atestado.consulta_id - consulta.id
+Ref: processo_clinico.paciente_id - paciente.id
+Ref: alerta_clinico.justificado_por_id > medico.id
+Ref: alerta_clinico.prescricao_id > prescricao.id
+Ref: paciente.id - utilizador.id
+Ref: enfermeiro.id - profissional_saude.id
+Ref: nota_clinica.consulta_id > consulta.id
+Ref: nota_clinica.medico_id > medico.id
+Ref: nota_clinica.processo_clinico_id > processo_clinico.id
+Ref: revisao_nota.nota_clinica_id > nota_clinica.id
+Ref: sessao.utilizador_id > utilizador.id
+Ref: pedido_renovacao.medico_id > medico.id
+Ref: pedido_renovacao.nova_prescricao_id - prescricao.id
+Ref: pedido_renovacao.paciente_id > paciente.id
+Ref: pedido_renovacao.prescricao_id > prescricao.id
+Ref: interacao.substancia_a_id > substancia.id
+Ref: interacao.substancia_b_id > substancia.id
+Ref: alergia.processo_clinico_id > processo_clinico.id
+Ref: alergia.substancia_id > substancia.id
+Ref: notificacao.utilizador_id > utilizador.id
+Ref: medicamento_substancia.medicamento_id > medicamento.id
+Ref: medicamento_substancia.substancia_id > substancia.id
+Ref: medico_especialidade.especialidade_id > especialidade.id
+Ref: medico_especialidade.medico_id > medico.id
+Ref: pedido_lista_espera.consulta_id - consulta.id
+Ref: pedido_lista_espera.especialidade_id > especialidade.id
+Ref: pedido_lista_espera.medico_id > medico.id
+Ref: pedido_lista_espera.paciente_id > paciente.id
+Ref: linha_prescricao.medicamento_id > medicamento.id
+Ref: linha_prescricao.prescricao_id > prescricao.id
+Ref: prescricao.consulta_id > consulta.id
+Ref: prescricao.medico_id > medico.id
+Ref: prescricao.processo_clinico_id > processo_clinico.id
+Ref: consulta.medico_id > medico.id
+Ref: consulta.paciente_id > paciente.id
+Ref: consulta.vaga_id > vaga.id
