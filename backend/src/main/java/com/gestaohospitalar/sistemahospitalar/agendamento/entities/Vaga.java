@@ -28,10 +28,13 @@ public class Vaga implements Serializable {
     @JoinColumn(name = "medico_id")
     private Medico medico;
 
-
     @ManyToOne
     @JoinColumn(name = "horario_trabalho_id")
     private HorarioTrabalho horarioTrabalho;
+
+    @OneToOne
+    @JoinColumn(name = "consulta_id")
+    private Consulta consulta;
 
     public Vaga() {
     }
@@ -91,6 +94,18 @@ public class Vaga implements Serializable {
 
     public void setHorarioTrabalho(HorarioTrabalho horarioTrabalho) {
         this.horarioTrabalho = horarioTrabalho;
+    }
+
+    public void setMedico(Medico medico) {
+        this.medico = medico;
+    }
+
+    public Consulta getConsulta() {
+        return consulta;
+    }
+
+    public void setConsulta(Consulta consulta) {
+        this.consulta = consulta;
     }
 
     @Override

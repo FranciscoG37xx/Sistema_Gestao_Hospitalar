@@ -6,20 +6,20 @@ import jakarta.persistence.Entity;
 @Entity
 abstract public class ProfissionalSaude extends Utilizador {
 
-    private String numeroCelula;
+    private String numeroCedula;
 
     public ProfissionalSaude() {}
 
     public ProfissionalSaude(Long id, String nome, String email, String passwordHash, boolean ativo, Perfil perfil, String numeroCelula) {
         super(id, nome, email, passwordHash, ativo, perfil);
-        this.numeroCelula = numeroCelula;
+        this.numeroCedula = numeroCelula;
     }
 
     public String getNumeroCelula() {
-        return numeroCelula;
+        return numeroCedula;
     }
 
     public void setNumeroCelula(String numeroCelula) {
-        this.numeroCelula = numeroCelula;
+        this.numeroCedula = numeroCelula;
     }
 }

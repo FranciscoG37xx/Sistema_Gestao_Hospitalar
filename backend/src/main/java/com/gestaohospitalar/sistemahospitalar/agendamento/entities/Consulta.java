@@ -1,0 +1,115 @@
+package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
+
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+@Entity
+public class Consulta implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Enumerated(EnumType.STRING)
+    private EstadoConsulta estado;
+    private LocalDateTime criadaEm;
+    private boolean lembreteEnviado;
+
+    @OneToOne(mappedBy = "consulta")
+    private Vaga vaga;
+
+    @ManyToOne
+    @JoinColumn(name = "medico_id")
+    private Medico medico;
+
+    @ManyToOne
+    @JoinColumn(name = "paciente_id")
+    private Paciente paciente;
+
+    public Consulta() {
+    }
+
+    public Consulta(Long id, EstadoConsulta estado, LocalDateTime criadaEm, boolean lembreteEnviado, Vaga vaga, Medico medico, Paciente paciente) {
+        this.id = id;
+        this.estado = estado;
+        this.criadaEm = criadaEm;
+        this.lembreteEnviado = lembreteEnviado;
+        this.vaga = vaga;
+        this.medico = medico;
+        this.paciente = paciente;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public EstadoConsulta getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoConsulta estado) {
+        this.estado = estado;
+    }
+
+    public LocalDateTime getCriadaEm() {
+        return criadaEm;
+    }
+
+    public void setCriadaEm(LocalDateTime criadaEm) {
+        this.criadaEm = criadaEm;
+    }
+
+    public boolean isLembreteEnviado() {
+        return lembreteEnviado;
+    }
+
+    public void setLembreteEnviado(boolean lembreteEnviado) {
+        this.lembreteEnviado = lembreteEnviado;
+    }
+
+    public Vaga getVaga() {
+        return vaga;
+    }
+
+    public void setVaga(Vaga vaga) {
+        this.vaga = vaga;
+    }
+
+    public Medico getMedico() {
+        return medico;
+    }
+
+    public void setMedico(Medico medico) {
+        this.medico = medico;
+    }
+
+    public Paciente getPaciente() {
+        return paciente;
+    }
+
+    public void setPaciente(Paciente paciente) {
+        this.paciente = paciente;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Consulta consulta = (Consulta) o;
+        return Objects.equals(id, consulta.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
+}

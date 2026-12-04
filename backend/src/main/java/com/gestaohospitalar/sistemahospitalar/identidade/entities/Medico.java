@@ -1,6 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
@@ -28,6 +29,9 @@ public class Medico extends ProfissionalSaude{
     @OneToMany(mappedBy = "medico")
     private Set<HorarioTrabalho> horarioTrabalho = new HashSet<>();
 
+    @OneToMany(mappedBy = "medico")
+    private Set<Consulta> consulta = new HashSet<>();
+
     public Medico() {}
 
     public Medico(Long id, String nome, String email, String passwordHash, boolean ativo, String numeroCelula) {
@@ -44,5 +48,9 @@ public class Medico extends ProfissionalSaude{
 
     public Set<HorarioTrabalho> getHorarioTrabalho() {
         return horarioTrabalho;
+    }
+
+    public Set<Consulta> getConsulta() {
+        return consulta;
     }
 }

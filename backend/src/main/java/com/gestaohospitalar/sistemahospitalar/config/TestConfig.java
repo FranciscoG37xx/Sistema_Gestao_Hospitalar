@@ -1,8 +1,11 @@
 package com.gestaohospitalar.sistemahospitalar.config;
 
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
+import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
@@ -22,6 +25,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Arrays;
+import java.util.Collections;
 
 @Configuration
 @Profile("test")
@@ -37,6 +41,8 @@ public class TestConfig implements CommandLineRunner {
     private HorarioTrabalhoRepository horarioTrabalhoRepo;
     @Autowired
     private VagaRepository vagaRepo;
+    @Autowired
+    private ConsultaRepository consultaRepo;
 
     @Override
     public void run(String... args) throws Exception {
@@ -58,7 +64,7 @@ public class TestConfig implements CommandLineRunner {
         Medico med2 = new Medico(null, "Jony", "jony@gmail.com", "1010", true, "111322");
 
 
-        med1.getEspecialidade().add(e1);
+        Collections.addAll(med1.getEspecialidade(), e1, e2);
         med2.getEspecialidade().add(e2);
 
         medicoRepo.saveAll(Arrays.asList(med1, med2));
@@ -76,7 +82,10 @@ public class TestConfig implements CommandLineRunner {
         Vaga v1 = new Vaga(null, LocalDateTime.parse("2026-11-29T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, h1);
         Vaga v2 = new Vaga(null, LocalDateTime.parse("2026-11-30T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, h5);
 
-
         vagaRepo.saveAll(Arrays.asList(v1,v2));
+
+        Consulta c1 = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, v1, med2, p1);
+
+        consultaRepo.save(c1);
     }
 }

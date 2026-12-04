@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class VagaService {
@@ -22,5 +23,10 @@ public class VagaService {
     public List<Vaga> findByMedicoIdAndEstadoAndInicioBetween(Long id, LocalDate data) {
         List<Vaga> obj = repo.findByMedicoIdAndEstadoAndInicioBetween(id, EstadoVaga.LIVRE, data.atStartOfDay(), data.atTime(LocalTime.MAX));
         return obj;
+    }
+
+    public Vaga findById(Long id) {
+        Optional<Vaga> obj = repo.findById(id);
+        return obj.get();
     }
 }

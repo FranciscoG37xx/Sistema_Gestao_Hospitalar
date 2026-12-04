@@ -1,0 +1,63 @@
+package com.gestaohospitalar.sistemahospitalar.agendamento.entities.dto;
+
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+public class ConsultaDTO implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private Long id;
+    private EstadoConsulta estado;
+    private String medico;
+    private LocalDateTime horarioConsulta;
+
+    public ConsultaDTO() {}
+
+    public ConsultaDTO(Consulta obj) {
+        this.id = obj.getId();
+        this.estado = obj.getEstado();
+        this.medico = obj.getMedico().getNome();
+        this.horarioConsulta = obj.getVaga().getInicio();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public EstadoConsulta getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoConsulta estado) {
+        this.estado = estado;
+    }
+
+
+    public String getMedico() {
+        return medico;
+    }
+
+    public void setMedico(String medico) {
+        this.medico = medico;
+    }
+
+    public LocalDateTime getHorarioConsulta() {
+        return horarioConsulta;
+    }
+
+    public void setHorarioConsulta(LocalDateTime horarioConsulta) {
+        this.horarioConsulta = horarioConsulta;
+    }
+
+
+}

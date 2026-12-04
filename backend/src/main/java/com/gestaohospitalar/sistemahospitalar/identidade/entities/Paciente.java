@@ -1,10 +1,14 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 public class Paciente extends Utilizador {
@@ -15,6 +19,9 @@ public class Paciente extends Utilizador {
 
     @Embedded
     private Morada morada;
+
+    @OneToMany(mappedBy = "paciente")
+    private Set<Consulta> consultas = new HashSet<>();
 
     public Paciente() {}
 
@@ -56,6 +63,10 @@ public class Paciente extends Utilizador {
 
     public void setMorada(Morada morada) {
         this.morada = morada;
+    }
+
+    public Set<Consulta> getConsultas() {
+        return consultas;
     }
 }
 
