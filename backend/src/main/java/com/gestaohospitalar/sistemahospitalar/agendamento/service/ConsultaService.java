@@ -35,7 +35,7 @@ public class ConsultaService {
         Paciente paciente = pacienteService.findById(pacienteId);
 
         if(vaga.getEstado() != EstadoVaga.LIVRE) {
-            // Slot is not free
+            throw new IllegalStateException("Slot already booked!");
         }
 
         Consulta consulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, vaga, vaga.getMedico(), paciente);
