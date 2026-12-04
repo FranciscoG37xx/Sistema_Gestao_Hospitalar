@@ -1,122 +1,132 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import AgendarConsultaPage from './pages/AgendarConsultaPage';
+import './styles/agendamento.css';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+export default function App() {
+    return (
+        <div className="portal-layout">
+            <aside className="portal-sidebar">
+                <div>
+                    <div className="brand-box">
+                        <div className="brand-logo">♡</div>
+
+                        <div>
+                            <strong>Smart Hospital</strong>
+                            <span>Portal do Paciente</span>
+                        </div>
+                    </div>
+
+                    <nav className="sidebar-menu" aria-label="Menu principal">
+                        <span className="menu-title">MENU</span>
+
+                        <a
+                            href="#inicio"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>⌂</span>
+                            Início
+                        </a>
+
+                        <a
+                            href="#marcar"
+                            className="active"
+                            aria-current="page"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>▦</span>
+                            Marcar consulta
+                        </a>
+
+                        <a
+                            href="#consultas"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>▣</span>
+                            As minhas consultas
+                        </a>
+
+                        <a
+                            href="#prescricoes"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>♧</span>
+                            Prescrições
+                        </a>
+
+                        <a
+                            href="#historico"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>▤</span>
+                            Histórico clínico
+                        </a>
+
+                        <a
+                            href="#notificacoes"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>♧</span>
+                            Notificações
+                            <span className="notification-count">3</span>
+                        </a>
+
+                        <a
+                            href="#dados"
+                            onClick={(e) => e.preventDefault()}
+                        >
+                            <span>♙</span>
+                            Dados pessoais
+                        </a>
+                    </nav>
+                </div>
+
+                <div className="sessao-card">
+                    <strong>♢ Sessão segura</strong>
+
+                    <p>
+                        Termina automaticamente após 15 min sem atividade.
+                    </p>
+
+                    <button
+                        type="button"
+                        className="btn-logout"
+                    >
+                        → Terminar sessão
+                    </button>
+                </div>
+            </aside>
+
+            <div className="portal-main">
+                <header className="portal-topbar">
+                    <input
+                        type="search"
+                        className="topbar-search"
+                        placeholder="Pesquisar consultas, médicos, prescrições..."
+                        aria-label="Pesquisar"
+                    />
+
+                    <div className="topbar-actions">
+                        <span className="sessao-pill">
+                            • Sessão ativa · 15 min
+                        </span>
+
+                        <div className="user-chip">
+                            <span className="avatar-initials">
+                                AM
+                            </span>
+
+                            <div>
+                                <strong>Ana Martins</strong>
+                                <small>Paciente</small>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <main className="portal-content">
+                    <AgendarConsultaPage />
+                </main>
+            </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    );
 }
-
-export default App
