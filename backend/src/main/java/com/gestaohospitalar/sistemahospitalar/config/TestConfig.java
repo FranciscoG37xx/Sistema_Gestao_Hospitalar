@@ -81,11 +81,17 @@ public class TestConfig implements CommandLineRunner {
 
         Vaga v1 = new Vaga(null, LocalDateTime.parse("2026-11-29T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, h1);
         Vaga v2 = new Vaga(null, LocalDateTime.parse("2026-11-30T11:34:50"), LocalDateTime.parse("2026-11-29T12:04:50"), EstadoVaga.LIVRE, h5);
-
         vagaRepo.saveAll(Arrays.asList(v1,v2));
 
         Consulta c1 = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, v1, med2, p1);
 
         consultaRepo.save(c1);
+
+        v1.setEstado(EstadoVaga.OCUPADA);
+
+        vagaRepo.save(v1);
+
+
+
     }
 }

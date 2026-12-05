@@ -1,5 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.resource;
 
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.dto.ConsultaDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -33,5 +36,11 @@ public class PacienteResource {
         return ResponseEntity.ok().body(new PacienteDTO(obj));
     }
 
-
+    @GetMapping(value = "/{id}/appointments")
+    public ResponseEntity<Set<ConsultaDTO>> findAllAppointments(@PathVariable Long id) {
+        Paciente obj = service.findById(id);
+        Set<Consulta> list = obj.getConsultas();
+        Set<ConsultaDTO> listDto = list.stream().map(x -> new ConsultaDTO(x)).collect(Collectors.toSet());
+        return ResponseEntity.ok().body(listDto);
+    }
 }

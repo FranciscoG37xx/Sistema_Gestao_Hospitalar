@@ -23,6 +23,8 @@ public class PacienteService {
         Optional<Paciente> obj = repo.findById(id);
         return obj.get();
     }
+
+    
 }
 
 

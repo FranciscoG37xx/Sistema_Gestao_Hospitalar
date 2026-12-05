@@ -10,10 +10,7 @@ import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -27,9 +24,21 @@ public class ConsultaResource {
     @Autowired
     private ConsultaService service;
 
-    @GetMapping(value = "/{vagaId}/{pacienteId}")
+    @PostMapping(value = "/{vagaId}/{pacienteId}")
     public ResponseEntity<ConsultaDTO> schedule(@PathVariable Long vagaId, @PathVariable Long pacienteId) {
         Consulta obj = service.schedule(vagaId, pacienteId);
+        return ResponseEntity.ok().body(new ConsultaDTO(obj));
+    }
+
+    @PutMapping(value = "/{consultaId}/cancel")
+    public ResponseEntity<ConsultaDTO> updateSchedule(@PathVariable Long consultaId) {
+        Consulta obj = service.cancelSchedule(consultaId);
+        return ResponseEntity.ok().body(new ConsultaDTO(obj));
+    }
+
+    @PutMapping(value = "/{consultaId}/reschedule/{newVagaId}")
+    public ResponseEntity<ConsultaDTO> reSchedule(@PathVariable Long consultaId, @PathVariable Long newVagaId) {
+        Consulta obj = service.updateSchedule(consultaId, newVagaId);
         return ResponseEntity.ok().body(new ConsultaDTO(obj));
     }
 }

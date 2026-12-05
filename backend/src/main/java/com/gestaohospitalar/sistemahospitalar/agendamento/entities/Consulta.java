@@ -21,7 +21,8 @@ public class Consulta implements Serializable {
     private LocalDateTime criadaEm;
     private boolean lembreteEnviado;
 
-    @OneToOne(mappedBy = "consulta")
+    @ManyToOne
+    @JoinColumn(name = "vaga_id")
     private Vaga vaga;
 
     @ManyToOne

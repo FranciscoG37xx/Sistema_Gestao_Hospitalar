@@ -33,6 +33,7 @@ public class Paciente extends Utilizador {
         this.morada = morada;
     }
 
+
     public String getNumeroUtente() {
         return numeroUtente;
     }
