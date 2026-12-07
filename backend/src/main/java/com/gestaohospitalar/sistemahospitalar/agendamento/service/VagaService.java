@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,5 +31,37 @@ public class VagaService {
     public Vaga findById(Long id) {
         Optional<Vaga> obj = repo.findById(id);
         return obj.get();
+    }
+
+    public List<Vaga> createSlots(HorarioTrabalho horario) {
+
+        List<Vaga> vagas = new ArrayList<>();
+
+        LocalDate localDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(horario.getDiaSemana()));
+
+        // To repeat to the whole month
+        for(int i = 0; i < 4; i++) {
+
+            LocalDate sameDayOfWeek = localDate.plusDays(i*7);
+            // To start at the same time in the beginning of every week
+            LocalDateTime startSlot = sameDayOfWeek.atTime(horario.getHoraInicio());
+
+            LocalDateTime endShift = sameDayOfWeek.atTime(horario.getHoraFim());
+
+            while (!startSlot.plusMinutes(horario.getDuracaoConsulta()).isAfter(endShift)) {
+
+                Vaga vaga = new Vaga(null, startSlot, startSlot.plusMinutes(horario.getDuracaoConsulta()), EstadoVaga.LIVRE, horario);
+                startSlot = startSlot.plus(horario.getDuracaoConsulta(), ChronoUnit.MINUTES);
+
+                vagas.add(vaga);
+
+                repo.save(vaga);
+            };
+
+        }
+
+
+
+        return vagas;
     }
 }

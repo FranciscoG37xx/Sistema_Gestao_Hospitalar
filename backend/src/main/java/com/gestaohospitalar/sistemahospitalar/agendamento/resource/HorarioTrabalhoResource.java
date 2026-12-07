@@ -5,10 +5,7 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.dto.HorarioTr
 import com.gestaohospitalar.sistemahospitalar.agendamento.service.HorarioTrabalhoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -26,6 +23,12 @@ public class HorarioTrabalhoResource {
         List<HorarioTrabalho> obj = service.findByMedicoId(id);
         List<HorarioTrabalhoDTO> objDto = obj.stream().map(x -> new HorarioTrabalhoDTO(x)).collect(Collectors.toList());
         return ResponseEntity.ok().body(objDto);
+    }
+
+    @PostMapping(value = "/doctor/{id}")
+    public ResponseEntity<HorarioTrabalhoDTO> create(@RequestBody HorarioTrabalhoDTO horarioDto, @PathVariable Long id) {
+        HorarioTrabalho obj = service.create(horarioDto, id);
+        return ResponseEntity.ok().body(new HorarioTrabalhoDTO(obj));
     }
 }
 
