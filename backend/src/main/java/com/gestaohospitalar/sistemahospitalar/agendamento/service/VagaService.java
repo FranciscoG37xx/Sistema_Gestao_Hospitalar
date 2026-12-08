@@ -39,6 +39,7 @@ public class VagaService {
 
         LocalDate localDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(horario.getDiaSemana()));
 
+
         // To repeat to the whole month
         for(int i = 0; i < 4; i++) {
 
@@ -48,15 +49,20 @@ public class VagaService {
 
             LocalDateTime endShift = sameDayOfWeek.atTime(horario.getHoraFim());
 
+
             while (!startSlot.plusMinutes(horario.getDuracaoConsulta()).isAfter(endShift)) {
+                boolean isDuplicated = repo.existsByMedicoIdAndInicio(horario.getMedico().getId(), startSlot);
 
                 Vaga vaga = new Vaga(null, startSlot, startSlot.plusMinutes(horario.getDuracaoConsulta()), EstadoVaga.LIVRE, horario);
                 startSlot = startSlot.plus(horario.getDuracaoConsulta(), ChronoUnit.MINUTES);
 
-                vagas.add(vaga);
+                if(!isDuplicated) {
 
-                repo.save(vaga);
-            };
+                    vagas.add(vaga);
+
+                    repo.save(vaga);
+                };
+            }
 
         }
 
@@ -64,4 +70,5 @@ public class VagaService {
 
         return vagas;
     }
+
 }
