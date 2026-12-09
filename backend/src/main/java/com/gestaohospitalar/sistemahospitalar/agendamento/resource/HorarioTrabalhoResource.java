@@ -30,6 +30,12 @@ public class HorarioTrabalhoResource {
         HorarioTrabalho obj = service.create(horarioDto, id);
         return ResponseEntity.ok().body(new HorarioTrabalhoDTO(obj));
     }
+
+    @PutMapping(value = "/{horarioId}")
+    public ResponseEntity<HorarioTrabalhoDTO> update(@RequestBody HorarioTrabalhoDTO horarioDto, @PathVariable Long horarioId) {
+        HorarioTrabalho obj = service.update(horarioDto, horarioId);
+        return ResponseEntity.ok().body(new HorarioTrabalhoDTO(obj));
+    }
 }
 
 

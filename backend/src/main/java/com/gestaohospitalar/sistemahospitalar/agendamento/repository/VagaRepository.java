@@ -12,4 +12,6 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
     List<Vaga> findByMedicoIdAndEstadoAndInicioBetween(Long id, EstadoVaga estado, LocalDateTime inicioDia, LocalDateTime fimDia);
 
     Boolean existsByMedicoIdAndInicio(Long medicoId, LocalDateTime inicioDia);
+
+    List<Vaga> findByHorarioTrabalhoIdAndEstado(Long horarioId, EstadoVaga estado);
 }

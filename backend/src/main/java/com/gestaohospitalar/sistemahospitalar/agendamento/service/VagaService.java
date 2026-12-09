@@ -71,4 +71,16 @@ public class VagaService {
         return vagas;
     }
 
+    public void blockSlotsOutsideSchedule(HorarioTrabalho horario) {
+
+        List<Vaga> freeSlots = repo.findByHorarioTrabalhoIdAndEstado(horario.getId(), EstadoVaga.LIVRE);
+
+        for(Vaga v : freeSlots) {
+            if(v.getInicio().getDayOfWeek() != horario.getDiaSemana() || v.getInicio().toLocalTime().isBefore(horario.getHoraInicio()) || v.getFim().toLocalTime().isAfter(horario.getHoraFim())) {
+                v.setEstado(EstadoVaga.BLOQUEADA);
+                repo.save(v);
+            }
+        }
+    }
+
 }

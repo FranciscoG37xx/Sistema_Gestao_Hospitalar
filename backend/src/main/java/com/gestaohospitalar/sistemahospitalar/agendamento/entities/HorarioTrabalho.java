@@ -76,6 +76,33 @@ public class HorarioTrabalho implements Serializable {
         return vaga;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setDiaSemana(DayOfWeek diaSemana) {
+        this.diaSemana = diaSemana;
+    }
+
+    public void setHoraInicio(LocalTime horaInicio) {
+        this.horaInicio = horaInicio;
+    }
+
+    public void setHoraFim(LocalTime horaFim) {
+        this.horaFim = horaFim;
+    }
+
+    public void setDuracaoConsulta(int duracaoConsulta) {
+        this.duracaoConsulta = duracaoConsulta;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    public void setMedico(Medico medico) {
+        this.medico = medico;
+    }
 
     @Override
     public boolean equals(Object o) {

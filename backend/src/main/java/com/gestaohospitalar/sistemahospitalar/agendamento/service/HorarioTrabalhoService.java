@@ -24,6 +24,11 @@ public class HorarioTrabalhoService {
     @Autowired
     private VagaService vagaService;
 
+    public HorarioTrabalho findById(Long id) {
+        Optional<HorarioTrabalho> obj = repo.findById(id);
+        return obj.get();
+    }
+
     public List<HorarioTrabalho> findByMedicoId(Long id) {
         List<HorarioTrabalho> obj = repo.findByMedicoId(id);
         return obj;
@@ -39,5 +44,25 @@ public class HorarioTrabalhoService {
         vagaService.createSlots(horarioTrabalho);
 
         return horarioTrabalho;
+    }
+
+    public HorarioTrabalho update(HorarioTrabalhoDTO horarioDto, Long horarioId) {
+
+        HorarioTrabalho horario = findById(horarioId);
+
+
+        horario.setDiaSemana(horarioDto.getDiaSemana());
+        horario.setHoraInicio(horarioDto.getHoraInicio());
+        horario.setHoraFim(horarioDto.getHoraFim());
+        horario.setDuracaoConsulta(horarioDto.getDuracaoConsulta());
+
+        repo.save(horario);
+
+        vagaService.blockSlotsOutsideSchedule(horario);
+
+        vagaService.createSlots(horario);
+
+        return horario;
+
     }
 }
