@@ -2,8 +2,10 @@ package com.gestaohospitalar.sistemahospitalar.exceptions.resources;
 
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -26,6 +28,16 @@ public class ResourceExceptionHandler {
         String error = "Illegal state";
         HttpStatus status = HttpStatus.CONFLICT;
         StandardError err = new StandardError(Instant.now(), status.value(), error, e.getMessage(), request.getRequestURI());
+
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<StandardError> optimisticLocking(ObjectOptimisticLockingFailureException e, HttpServletRequest request) {
+        String error = "Optimistic Locking";
+        String message = "This slot is no longer available";
+        HttpStatus status = HttpStatus.CONFLICT;
+        StandardError err = new StandardError(Instant.now(), status.value(), error, message, request.getRequestURI());
 
         return ResponseEntity.status(status).body(err);
     }
