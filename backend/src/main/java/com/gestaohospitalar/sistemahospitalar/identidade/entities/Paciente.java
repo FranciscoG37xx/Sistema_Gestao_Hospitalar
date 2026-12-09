@@ -1,10 +1,9 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -22,6 +21,10 @@ public class Paciente extends Utilizador {
 
     @OneToMany(mappedBy = "paciente")
     private Set<Consulta> consultas = new HashSet<>();
+
+    @OneToOne
+    @JoinColumn(name = "processoClinico_id")
+    private ProcessoClinico processoClinico;
 
     public Paciente() {}
 

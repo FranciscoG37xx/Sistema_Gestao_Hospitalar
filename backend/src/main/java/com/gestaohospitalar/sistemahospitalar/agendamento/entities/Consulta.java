@@ -1,13 +1,16 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 public class Consulta implements Serializable {
@@ -32,6 +35,9 @@ public class Consulta implements Serializable {
     @ManyToOne
     @JoinColumn(name = "paciente_id")
     private Paciente paciente;
+
+    @OneToMany(mappedBy = "consulta")
+    private Set<NotaClinica> notaClinica = new HashSet<>();
 
     public Consulta() {
     }
@@ -100,6 +106,10 @@ public class Consulta implements Serializable {
 
     public void setPaciente(Paciente paciente) {
         this.paciente = paciente;
+    }
+
+    public Set<NotaClinica> getNotaClinica() {
+        return notaClinica;
     }
 
     @Override
