@@ -3,15 +3,22 @@ package com.gestaohospitalar.sistemahospitalar.agendamento.service;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
-import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRepository;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.AcessoNegadoException;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.ConsultaNaoAlteravelException;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.VagaIndisponivelException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ConsultaService {
@@ -26,77 +33,97 @@ public class ConsultaService {
     private PacienteService pacienteService;
 
     public Consulta findById(Long id) {
-        Optional<Consulta> obj = repo.findById(id);
-        return obj.get();
+        return repo.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
     }
 
+    @Transactional(readOnly = true)
+    public List<Consulta> findByPacienteId(Long pacienteId) {
+        pacienteService.findById(pacienteId);
+        return repo.findByPacienteIdOrderByVagaInicioDesc(pacienteId);
+    }
+
+    @Transactional
     public Consulta schedule(Long vagaId, Long pacienteId) {
-        Vaga vaga = vagaService.findById(vagaId);
         Paciente paciente = pacienteService.findById(pacienteId);
+        Consulta consulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, null, null, paciente);
+        return reservarVaga(vagaId, consulta);
+    }
 
-        if(vaga.getEstado() != EstadoVaga.LIVRE) {
-            throw new IllegalStateException("Slot already booked!");
+    @Transactional
+    public Consulta cancelSchedule(Long consultaId, Long pacienteId) {
+        Consulta consulta = findById(consultaId);
+        verificarDono(consulta, pacienteId);
+
+        consulta.cancelar();
+        libertarVaga(consulta.getVaga());
+
+        return repo.save(consulta);
+    }
+
+    @Transactional
+    public Consulta updateSchedule(Long consultaId, Long novaVagaId, Long pacienteId) {
+        Consulta consulta = findById(consultaId);
+        verificarDono(consulta, pacienteId);
+
+        if (!consulta.podeSerAlterada()) {
+            throw new ConsultaNaoAlteravelException();
         }
 
-        Consulta consulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, vaga, vaga.getMedico(), paciente);
+        Vaga vagaAntiga = consulta.getVaga();
 
-        vaga.setEstado(EstadoVaga.OCUPADA);
+        // Reserve the new slot first: if this fails the whole transaction rolls back
+        // and the patient keeps the original slot.
+        reservarVaga(novaVagaId, consulta);
 
-        repo.save(consulta);
+        libertarVaga(vagaAntiga);
 
         return consulta;
-
     }
 
-    public Consulta cancelSchedule(Long consultaId) {
+    /**
+     * "Reservar vaga (transação)": occupies the slot and links it to the appointment
+     * (a new one when booking, an existing one when rescheduling).
+     * Throws VagaIndisponivelException ("vaga indisponível") and rolls back if the slot is not free,
+     * is in the past, or was taken concurrently (optimistic lock on Vaga.versao).
+     */
+    @Transactional
+    public Consulta reservarVaga(Long vagaId, Consulta consulta) {
+        Vaga vaga = vagaService.findById(vagaId);
 
-        Consulta consulta = findById(consultaId);
-
-        Vaga vaga =  consulta.getVaga();
-
-        if(consulta.getEstado() != EstadoConsulta.AGENDADA)
-        {
-            throw new IllegalStateException("Appointment has already taken place or is already not booked!");
+        if (!vaga.estaLivre() || !vaga.isFutura(LocalDateTime.now())) {
+            throw new VagaIndisponivelException();
         }
 
-        consulta.setEstado(EstadoConsulta.CANCELADA);
-        vaga.setEstado(EstadoVaga.LIVRE);
+        vaga.ocupar();
 
-        repo.save(consulta);
+        if (consulta.getVaga() == null) {
+            consulta.associarVaga(vaga);
+        } else {
+            consulta.remarcar(vaga);
+        }
 
-        return consulta;
+        try {
+            // Flush now so a version conflict surfaces here and not only at commit time.
+            return repo.saveAndFlush(consulta);
+        } catch (ObjectOptimisticLockingFailureException | OptimisticLockException e) {
+            throw new VagaIndisponivelException();
+        }
     }
 
-    public Consulta updateSchedule(Long consultaId, Long vagaId) {
-
-        Consulta consulta = findById(consultaId);
-
-        Vaga vaga = consulta.getVaga();
-
-        if(consulta.getEstado() != EstadoConsulta.AGENDADA)
-        {
-            throw new IllegalStateException("Appointment has already taken place or is already not booked!");
-        }
-
-        Vaga newVaga = vagaService.findById(vagaId);
-        Paciente paciente = consulta.getPaciente();
-
-        if(newVaga.getEstado() != EstadoVaga.LIVRE) {
-            throw new IllegalStateException("Slot already booked!");
-        }
-
-        consulta.setEstado(EstadoConsulta.CANCELADA);
-        vaga.setEstado(EstadoVaga.LIVRE);
-
-        repo.save(consulta);
-
-        Consulta newConsulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, newVaga, newVaga.getMedico(), paciente);
-
-        newVaga.setEstado(EstadoVaga.OCUPADA);
-
-        repo.save(newConsulta);
-
-        return newConsulta;
+    /**
+     * Single place where a slot is released and becomes available again.
+     * Task 20 (waiting list) should hook in here to offer the released slot
+     * to the oldest compatible request.
+     */
+    @Transactional
+    public void libertarVaga(Vaga vaga) {
+        vaga.libertar();
+        vagaService.save(vaga);
     }
 
+    private void verificarDono(Consulta consulta, Long pacienteId) {
+        if (consulta.getPaciente() == null || !Objects.equals(consulta.getPaciente().getId(), pacienteId)) {
+            throw new AcessoNegadoException();
+        }
+    }
 }

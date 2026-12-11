@@ -1,6 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.VagaIndisponivelException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import jakarta.persistence.*;
 
@@ -101,6 +102,29 @@ public class Vaga implements Serializable {
 
     public Set<Consulta> getConsulta() {
         return consulta;
+    }
+
+    public boolean estaLivre() {
+        return estado == EstadoVaga.LIVRE;
+    }
+
+    public boolean isFutura(LocalDateTime agora) {
+        return inicio != null && inicio.isAfter(agora);
+    }
+
+    // Marks the slot as taken. The @Version field makes concurrent attempts on the same slot fail at flush time.
+    public void ocupar() {
+        if (!estaLivre()) {
+            throw new VagaIndisponivelException();
+        }
+        this.estado = EstadoVaga.OCUPADA;
+    }
+
+    public void libertar() {
+        if (estado != EstadoVaga.OCUPADA) {
+            throw new IllegalStateException("Only an occupied slot can be released!");
+        }
+        this.estado = EstadoVaga.LIVRE;
     }
 
     @Override
