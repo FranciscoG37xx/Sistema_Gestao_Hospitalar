@@ -4,6 +4,7 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoC
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -38,6 +39,9 @@ public class Consulta implements Serializable {
 
     @OneToMany(mappedBy = "consulta")
     private Set<NotaClinica> notaClinica = new HashSet<>();
+
+    @OneToMany(mappedBy = "consulta")
+    private Set<Prescricao> prescricao = new HashSet<>();
 
     public Consulta() {
     }
@@ -110,6 +114,10 @@ public class Consulta implements Serializable {
 
     public Set<NotaClinica> getNotaClinica() {
         return notaClinica;
+    }
+
+    public Set<Prescricao> getPrescricao() {
+        return prescricao;
     }
 
     @Override

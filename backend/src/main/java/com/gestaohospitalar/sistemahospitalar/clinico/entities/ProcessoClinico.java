@@ -1,6 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.clinico.entities;
 
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -33,6 +34,9 @@ public class ProcessoClinico implements Serializable {
 
     @OneToMany(mappedBy = "processoClinico")
     private Set<Diagnostico> diagnostico = new HashSet<>();
+
+    @OneToMany(mappedBy = "processoClinico")
+    private Set<Prescricao> prescricao = new HashSet<>();
 
     public ProcessoClinico() {
     }
@@ -89,6 +93,10 @@ public class ProcessoClinico implements Serializable {
 
     public Set<Diagnostico> getDiagnostico() {
         return diagnostico;
+    }
+
+    public Set<Prescricao> getPrescricao() {
+        return prescricao;
     }
 
     @Override

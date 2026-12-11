@@ -1,6 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.clinico.entities;
 
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.enums.Gravidade;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Substancia;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -20,6 +21,10 @@ public class Alergia implements Serializable {
     @ManyToOne
     @JoinColumn(name = "processo_clinico_id")
     private ProcessoClinico processoClinico;
+
+    @ManyToOne
+    @JoinColumn(name = "substancia_id")
+    private Substancia substancia;
 
     public Alergia() {
     }
@@ -61,6 +66,14 @@ public class Alergia implements Serializable {
 
     public void setProcessoClinico(ProcessoClinico processoClinico) {
         this.processoClinico = processoClinico;
+    }
+
+    public Substancia getSubstancia() {
+        return substancia;
+    }
+
+    public void setSubstancia(Substancia substancia) {
+        this.substancia = substancia;
     }
 
     @Override

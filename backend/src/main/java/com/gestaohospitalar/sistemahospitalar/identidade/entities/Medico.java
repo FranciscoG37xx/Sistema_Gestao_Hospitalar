@@ -8,6 +8,7 @@ import com.gestaohospitalar.sistemahospitalar.clinico.entities.Diagnostico;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.RevisaoNota;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
@@ -43,6 +44,9 @@ public class Medico extends ProfissionalSaude{
 
     @OneToMany(mappedBy = "medico")
     private Set<Diagnostico> diagnostico = new HashSet<>();
+
+    @OneToMany(mappedBy = "medico")
+    private Set<Prescricao> prescricao = new HashSet<>();
 
     public Medico() {}
 
