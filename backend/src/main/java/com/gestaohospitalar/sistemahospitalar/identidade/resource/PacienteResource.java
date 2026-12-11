@@ -2,6 +2,8 @@ package com.gestaohospitalar.sistemahospitalar.identidade.resource;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.dto.ConsultaDTO;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.NotaClinicaDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
@@ -41,6 +43,14 @@ public class PacienteResource {
         Paciente obj = service.findById(id);
         Set<Consulta> list = obj.getConsultas();
         Set<ConsultaDTO> listDto = list.stream().map(x -> new ConsultaDTO(x)).collect(Collectors.toSet());
+        return ResponseEntity.ok().body(listDto);
+    }
+
+    @GetMapping(value = "/{id}/notes")
+    public ResponseEntity<Set<NotaClinicaDTO>> findAllNotes(@PathVariable Long id) {
+        Paciente obj = service.findById(id);
+        Set<NotaClinica> list = obj.getProcessoClinico().getNotaClinica();
+        Set<NotaClinicaDTO> listDto = list.stream().map(x -> new NotaClinicaDTO(x)).collect(Collectors.toSet());
         return ResponseEntity.ok().body(listDto);
     }
 }

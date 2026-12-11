@@ -25,4 +25,5 @@ public class NotaClinicaResource {
         NotaClinica obj = service.update(notaClinicaDTO, medicoId, notaClinicaId);
         return ResponseEntity.ok().body(new NotaClinicaDTO(obj));
     }
+
 }
