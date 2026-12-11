@@ -19,4 +19,10 @@ public class NotaClinicaResource {
         NotaClinica obj = service.create(notaClinicaDTO, medicoId, consultaId);
         return ResponseEntity.ok().body(new NotaClinicaDTO(obj));
     }
+
+    @PutMapping(value = "/{medicoId}/{notaClinicaId}")
+    public ResponseEntity<NotaClinicaDTO> update(@RequestBody NotaClinicaDTO notaClinicaDTO, @PathVariable Long medicoId, @PathVariable Long notaClinicaId) {
+        NotaClinica obj = service.update(notaClinicaDTO, medicoId, notaClinicaId);
+        return ResponseEntity.ok().body(new NotaClinicaDTO(obj));
+    }
 }
