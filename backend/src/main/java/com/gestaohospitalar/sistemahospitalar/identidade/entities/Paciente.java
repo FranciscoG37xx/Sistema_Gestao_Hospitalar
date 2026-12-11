@@ -28,12 +28,13 @@ public class Paciente extends Utilizador {
 
     public Paciente() {}
 
-    public Paciente(Long id, String nome, String email, String passwordHash, boolean ativo, String numeroUtente, LocalDate dataNascimento, String nif, Morada morada) {
+    public Paciente(Long id, String nome, String email, String passwordHash, boolean ativo, String numeroUtente, LocalDate dataNascimento, String nif, Morada morada, ProcessoClinico processoClinico) {
         super(id, nome, email, passwordHash, ativo, Perfil.PACIENTE);
         this.numeroUtente = numeroUtente;
         this.dataNascimento = dataNascimento;
         this.nif = nif;
         this.morada = morada;
+        this.processoClinico = processoClinico;
     }
 
 

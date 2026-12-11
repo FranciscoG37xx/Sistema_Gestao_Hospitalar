@@ -2,7 +2,6 @@ package com.gestaohospitalar.sistemahospitalar.clinico.entities;
 
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import jakarta.persistence.*;
-import jdk.jshell.Diag;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -38,11 +37,10 @@ public class ProcessoClinico implements Serializable {
     public ProcessoClinico() {
     }
 
-    public ProcessoClinico(Long id, String numeroProcesso, LocalDate dataAbertura, Paciente paciente) {
+    public ProcessoClinico(Long id, String numeroProcesso, LocalDate dataAbertura) {
         this.id = id;
         this.numeroProcesso = numeroProcesso;
         this.dataAbertura = dataAbertura;
-        this.paciente = paciente;
     }
 
     public Long getId() {

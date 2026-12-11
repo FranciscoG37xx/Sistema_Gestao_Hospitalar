@@ -8,6 +8,8 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoV
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
+import com.gestaohospitalar.sistemahospitalar.clinico.repository.ProcessoClinicoRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Morada;
@@ -43,16 +45,24 @@ public class TestConfig implements CommandLineRunner {
     private VagaRepository vagaRepo;
     @Autowired
     private ConsultaRepository consultaRepo;
+    @Autowired
+    private ProcessoClinicoRepository processoClinicoRepo;
 
     @Override
     public void run(String... args) throws Exception {
 
         Morada m1 = new Morada("Praceta de Goa", "3800-000", "Aveiro");
 
-        Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", "1010", true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1);
-        Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", "1011", true, "112391843", LocalDate.parse("2001-03-12"), "213982713", m1);
+        ProcessoClinico pc1 = new ProcessoClinico(null, "13122", LocalDate.now());
+        ProcessoClinico pc2 = new ProcessoClinico(null, "16122", LocalDate.now());
+
+        processoClinicoRepo.saveAll(Arrays.asList(pc1, pc2));
+
+        Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", "1010", true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1, pc1);
+        Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", "1011", true, "11239183", LocalDate.parse("2001-03-12"), "213982713", m1, pc2);
 
         pacienteRepository.saveAll(Arrays.asList(p1, p2));
+
 
         Especialidade e1 = new Especialidade(null, "Cardiologia");
         Especialidade e2 = new Especialidade(null, "Pneumologia");
