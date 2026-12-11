@@ -2,7 +2,6 @@ package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
-import com.gestaohospitalar.sistemahospitalar.exceptions.services.ConsultaNaoAlteravelException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import jakarta.persistence.*;
@@ -111,55 +110,6 @@ public class Consulta implements Serializable {
 
     public Set<NotaClinica> getNotaClinica() {
         return notaClinica;
-    }
-
-    // Only scheduled appointments whose slot has not started yet can be rescheduled or cancelled.
-    public boolean podeSerAlterada() {
-        return podeSerAlterada(LocalDateTime.now());
-    }
-
-    public boolean podeSerAlterada(LocalDateTime agora) {
-        return estado == EstadoConsulta.AGENDADA && vaga != null && vaga.isFutura(agora);
-    }
-
-    // Links a new appointment to the slot it occupies (the slot itself is occupied by the caller).
-    public void associarVaga(Vaga vaga) {
-        this.vaga = vaga;
-        this.medico = vaga.getMedico();
-    }
-
-    // Moves the appointment to another slot of the same doctor. Returns the previous slot so it can be released.
-    public Vaga remarcar(Vaga novaVaga) {
-        if (!podeSerAlterada()) {
-            throw new ConsultaNaoAlteravelException();
-        }
-        if (medico == null || novaVaga.getMedico() == null || !Objects.equals(medico.getId(), novaVaga.getMedico().getId())) {
-            throw new ConsultaNaoAlteravelException("Appointment can only be rescheduled to a slot of the same doctor");
-        }
-        Vaga anterior = this.vaga;
-        this.vaga = novaVaga;
-        return anterior;
-    }
-
-    public void cancelar() {
-        if (!podeSerAlterada()) {
-            throw new ConsultaNaoAlteravelException();
-        }
-        this.estado = EstadoConsulta.CANCELADA;
-    }
-
-    public void confirmarPresenca() {
-        if (estado != EstadoConsulta.AGENDADA) {
-            throw new IllegalStateException("Only scheduled appointments can have their attendance confirmed!");
-        }
-        this.estado = EstadoConsulta.PRESENCA_CONFIRMADA;
-    }
-
-    public void concluir() {
-        if (estado != EstadoConsulta.AGENDADA && estado != EstadoConsulta.PRESENCA_CONFIRMADA) {
-            throw new IllegalStateException("Only scheduled appointments can be completed!");
-        }
-        this.estado = EstadoConsulta.REALIZADA;
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
-import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -31,11 +30,7 @@ public class VagaService {
 
     public Vaga findById(Long id) {
         Optional<Vaga> obj = repo.findById(id);
-        return obj.orElseThrow(() -> new ResourceNotFoundException(id));
-    }
-
-    public Vaga save(Vaga vaga) {
-        return repo.save(vaga);
+        return obj.get();
     }
 
     public List<Vaga> createSlots(HorarioTrabalho horario) {

@@ -1,6 +1,5 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.service;
 
-import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.PacienteRepository;
@@ -22,7 +21,7 @@ public class PacienteService {
 
     public Paciente findById(Long id) {
         Optional<Paciente> obj = repo.findById(id);
-        return obj.orElseThrow(() -> new ResourceNotFoundException(id));
+        return obj.get();
     }
 
     
