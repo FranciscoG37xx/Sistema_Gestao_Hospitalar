@@ -8,7 +8,10 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoV
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.Alergia;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.enums.Gravidade;
+import com.gestaohospitalar.sistemahospitalar.clinico.repository.AlergiaRepository;
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.ProcessoClinicoRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
@@ -17,6 +20,10 @@ import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.EspecialidadeRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.MedicoRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.PacienteRepository;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Medicamento;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Substancia;
+import com.gestaohospitalar.sistemahospitalar.prescricao.repository.MedicamentoRepository;
+import com.gestaohospitalar.sistemahospitalar.prescricao.repository.SubstanciaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
@@ -47,16 +54,49 @@ public class TestConfig implements CommandLineRunner {
     private ConsultaRepository consultaRepo;
     @Autowired
     private ProcessoClinicoRepository processoClinicoRepo;
+    @Autowired
+    private SubstanciaRepository substanciaRepository;
+    @Autowired
+    private AlergiaRepository alergiaRepository;
+    @Autowired
+    private MedicamentoRepository medicamentoRepository;
+
 
     @Override
     public void run(String... args) throws Exception {
 
         Morada m1 = new Morada("Praceta de Goa", "3800-000", "Aveiro");
 
+        Substancia s1 = new Substancia(null, "Amoxicilina");
+        Substancia s2 = new Substancia(null, "Ácido clavulânico");
+        Substancia s3 = new Substancia(null, "Paracetamol");
+        Substancia s4 = new Substancia(null, "Ibuprofeno");
+
+        substanciaRepository.saveAll(Arrays.asList(s1, s2, s3, s4));
+
+        Medicamento medi1 = new Medicamento(null,  "Clavamox"  , "875 mg + 125 mg",  3000);
+        Medicamento medi2 = new Medicamento(null, "Ben-u-ron"  , "1000 mg",  4000);
+        Medicamento medi3 = new Medicamento(null, "Brufen"  , "400 mg",  2400);
+
+
+        medi1.getSubstancia().add(s1);
+        medi1.getSubstancia().add(s2);
+        medi2.getSubstancia().add(s3);
+        medi3.getSubstancia().add(s4);
+
+        medicamentoRepository.saveAll(Arrays.asList(medi1, medi2, medi3));
+
+
         ProcessoClinico pc1 = new ProcessoClinico(null, "13122", LocalDate.now());
         ProcessoClinico pc2 = new ProcessoClinico(null, "16122", LocalDate.now());
 
         processoClinicoRepo.saveAll(Arrays.asList(pc1, pc2));
+
+        Alergia a1 = new Alergia(null, Gravidade.GRAVE, "Reação anafilática em 2020", pc1);
+
+        a1.setSubstancia(s1);
+
+        alergiaRepository.save(a1);
 
         Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", "1010", true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1, pc1);
         Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", "1011", true, "11239183", LocalDate.parse("2001-03-12"), "213982713", m1, pc2);
