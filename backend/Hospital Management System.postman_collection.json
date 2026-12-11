@@ -1,0 +1,381 @@
+{
+  "info": {
+    "_postman_id": "0bb0c978-b917-4360-9922-9a73a62278ee",
+    "name": "Hospital Management System",
+    "description": "REST API for the Hospital Management System (Spring Boot backend).\n\nBase URL: {{baseUrl}} = [http://localhost:8080](http://localhost:8080)  \nNo authentication yet – patient and doctor are identified by the id in the URL.\n\nFolders:\n\n  \n• Patients & doctors – patient data, appointments and clinical notes; doctors and specialties  \n• Schedules & slots – doctor work schedules (creating one generates slots for the next 4 weeks) and free slots by date  \n• Appointments – book, cancel and reschedule (409 if the slot is taken or the appointment can no longer be changed)  \n• Clinical – create and edit clinical notes (edits keep a revision history) and create diagnoses\n\nTest data (test profile): patients 1–2, doctors 3–4.  \nDates: \"2026-12-14\", times: \"09:00:00\", days: \"MONDAY\".  \nJSON field names in request bodies are in Portuguese (\"texto\", \"diaSemana\")",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48463981",
+    "_collection_link": "https://go.postman.co/collection/48463981-0bb0c978-b917-4360-9922-9a73a62278ee?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Patients & doctors",
+      "item": [
+        {
+          "name": "List patients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get patient",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/patients/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient appointments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/patients/1/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients",
+                "1",
+                "appointments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Patient clinical notes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/patients/1/notes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients",
+                "1",
+                "notes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doctors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List specialties",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/specialties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "specialties"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Schedules & slots",
+      "item": [
+        {
+          "name": "Doctor schedules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedules/doctor/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                "doctor",
+                "3"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diaSemana\": \"THURSDAY\",\n  \"horaInicio\": \"09:00:00\",\n  \"horaFim\": \"12:00:00\",\n  \"duracaoConsulta\": 30\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/schedules/doctor/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                "doctor",
+                "3"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update schedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diaSemana\": \"MONDAY\",\n  \"horaInicio\": \"14:00:00\",\n  \"horaFim\": \"17:00:00\",\n  \"duracaoConsulta\": 30\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/schedules/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedules",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor free slots by date",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/slots/doctor/3/2026-12-14",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "slots",
+                "doctor",
+                "3",
+                "2026-12-14"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Book appointment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule/2/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule",
+                "2",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel appointment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule/1/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule",
+                "1",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reschedule appointment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedule/1/reschedule/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schedule",
+                "1",
+                "reschedule",
+                "2"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Clinical",
+      "item": [
+        {
+          "name": "Create clinical note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Fever for 3 days\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notes/4/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notes",
+                "4",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit clinical note",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Fever for 3 days, no improvement\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/notes/3/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notes",
+                "3",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create diagnosis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoCID\": \"J18\",\n  \"descricao\": \"Pneumonia\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/diagnostic/4/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "diagnostic",
+                "4",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}
