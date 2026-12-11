@@ -73,5 +73,13 @@ public class Paciente extends Utilizador {
     public Set<Consulta> getConsultas() {
         return consultas;
     }
+
+    public ProcessoClinico getProcessoClinico() {
+        return processoClinico;
+    }
+
+    public void setProcessoClinico(ProcessoClinico processoClinico) {
+        this.processoClinico = processoClinico;
+    }
 }
 
