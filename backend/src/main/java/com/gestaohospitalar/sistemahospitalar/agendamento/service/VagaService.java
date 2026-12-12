@@ -43,10 +43,10 @@ public class VagaService {
         // To repeat to the whole month
         for(int i = 0; i < 4; i++) {
 
+            // To be verified if when month ends, it gets to the next
             LocalDate sameDayOfWeek = localDate.plusDays(i*7);
             // To start at the same time in the beginning of every week
             LocalDateTime startSlot = sameDayOfWeek.atTime(horario.getHoraInicio());
-
             LocalDateTime endShift = sameDayOfWeek.atTime(horario.getHoraFim());
 
 

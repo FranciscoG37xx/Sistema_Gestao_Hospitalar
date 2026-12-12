@@ -7,6 +7,8 @@ import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.NotaClinicaDT
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.dto.PrescricaoDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,6 +53,14 @@ public class PacienteResource {
         Paciente obj = service.findById(id);
         Set<NotaClinica> list = obj.getProcessoClinico().getNotaClinica();
         Set<NotaClinicaDTO> listDto = list.stream().map(x -> new NotaClinicaDTO(x)).collect(Collectors.toSet());
+        return ResponseEntity.ok().body(listDto);
+    }
+
+    @GetMapping(value = "/prescription/{id}")
+    public ResponseEntity<Set<PrescricaoDTO>> findALlPrescriptions(@PathVariable Long id) {
+        Paciente obj = service.findById(id);
+        Set<Prescricao> list = obj.getProcessoClinico().getPrescricao();
+        Set<PrescricaoDTO> listDto = list.stream().map(x -> new PrescricaoDTO(x)).collect(Collectors.toSet());
         return ResponseEntity.ok().body(listDto);
     }
 }

@@ -41,8 +41,6 @@ public class ConsultaResource {
         Consulta obj = service.updateSchedule(consultaId, newVagaId);
         return ResponseEntity.ok().body(new ConsultaDTO(obj));
     }
-
-
 }
 
 
