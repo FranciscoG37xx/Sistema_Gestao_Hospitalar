@@ -34,20 +34,20 @@ public class PacientesEnfermeiroView {
         this.root.setPadding(new Insets(20));
 
         this.utilizadorLabel = new Label();
-        this.utilizadorLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        this.utilizadorLabel.getStyleClass().add("page-title");
 
         Label badgeLeitura = new Label("Apenas leitura");
-        badgeLeitura.setStyle(
-                "-fx-background-color: #e9ecef; -fx-text-fill: #495057; -fx-padding: 4 8; -fx-background-radius: 4;"
-        );
+        badgeLeitura.getStyleClass().add("badge-warn");
 
         Region espaco = new Region();
         HBox.setHgrow(espaco, Priority.ALWAYS);
 
         this.atualizarButton = new Button("Atualizar");
+        this.atualizarButton.getStyleClass().add("btn-primary");
         this.atualizarButton.setOnAction(e -> carregar());
 
         Button sairButton = new Button("Terminar sessão");
+        sairButton.getStyleClass().add("btn-secondary");
         sairButton.setOnAction(e -> controller.logout());
 
         HBox topo = new HBox(10, utilizadorLabel, badgeLeitura, espaco, atualizarButton, sairButton);
@@ -56,33 +56,33 @@ public class PacientesEnfermeiroView {
 
         this.avisoLabel = new Label();
         this.avisoLabel.setWrapText(true);
-        this.avisoLabel.setVisible(false);
-        this.avisoLabel.setManaged(false);
+        alternarVisibilidade(this.avisoLabel, false);
 
         this.tabelaPacientes = new TableView<>();
         this.tabelaPacientes.setEditable(false);
         this.tabelaPacientes.setPlaceholder(new Label("Sem pacientes atribuídos para consulta."));
+        this.tabelaPacientes.getStyleClass().add("card");
 
         TableColumn<PacienteAtribuido, String> colNome = new TableColumn<>("Paciente");
-        colNome.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().nome()));
+        colNome.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().nome())));
         colNome.setPrefWidth(180);
 
         TableColumn<PacienteAtribuido, String> colUtente = new TableColumn<>("Nº Utente");
-        colUtente.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().numeroUtente()));
+        colUtente.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().numeroUtente())));
         colUtente.setPrefWidth(130);
 
         TableColumn<PacienteAtribuido, String> colEstado = new TableColumn<>("Estado Clínico");
-        colEstado.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().estadoClinico()));
+        colEstado.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().estadoClinico())));
         colEstado.setPrefWidth(150);
 
         TableColumn<PacienteAtribuido, String> colQuarto = new TableColumn<>("Localização / Cama");
-        colQuarto.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().quarto()));
+        colQuarto.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().quarto())));
         colQuarto.setPrefWidth(180);
 
-        this.tabelaPacientes.getColumns().add(colNome);
-        this.tabelaPacientes.getColumns().add(colUtente);
-        this.tabelaPacientes.getColumns().add(colEstado);
-        this.tabelaPacientes.getColumns().add(colQuarto);
+        tabelaPacientes.getColumns().add(colNome);
+        tabelaPacientes.getColumns().add(colUtente);
+        tabelaPacientes.getColumns().add(colEstado);
+        tabelaPacientes.getColumns().add(colQuarto);
 
         VBox centro = new VBox(10, avisoLabel, tabelaPacientes);
         VBox.setVgrow(tabelaPacientes, Priority.ALWAYS);
@@ -113,31 +113,39 @@ public class PacientesEnfermeiroView {
     }
 
     private void preencherTabela(List<PacienteAtribuido> pacientes) {
-        tabelaPacientes.setItems(FXCollections.observableArrayList(pacientes));
+        tabelaPacientes.setItems(FXCollections.observableArrayList(pacientes != null ? pacientes : List.of()));
     }
 
     private void mostrarAcessoNegado(String mensagem) {
         tabelaPacientes.getItems().clear();
         avisoLabel.setText(mensagem);
-        avisoLabel.setStyle(
-                "-fx-background-color: #f8d7da; -fx-text-fill: #842029; -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 6;"
-        );
-        avisoLabel.setVisible(true);
-        avisoLabel.setManaged(true);
+        avisoLabel.getStyleClass().removeAll("alert-restricted");
+        avisoLabel.setStyle("-fx-background-color: #f8d7da; -fx-text-fill: #842029; -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 6;");
+        alternarVisibilidade(avisoLabel, true);
     }
 
     private void mostrarErro(String mensagem) {
+        tabelaPacientes.getItems().clear();
         avisoLabel.setText(mensagem);
-        avisoLabel.setStyle(
-                "-fx-background-color: #fff3cd; -fx-text-fill: #664d03; -fx-padding: 10; -fx-background-radius: 6;"
-        );
-        avisoLabel.setVisible(true);
-        avisoLabel.setManaged(true);
+        avisoLabel.setStyle("");
+        avisoLabel.getStyleClass().removeAll("alert-restricted");
+        avisoLabel.getStyleClass().add("alert-restricted");
+        alternarVisibilidade(avisoLabel, true);
     }
 
     private void esconderAviso() {
         avisoLabel.setText("");
-        avisoLabel.setVisible(false);
-        avisoLabel.setManaged(false);
+        avisoLabel.setStyle("");
+        avisoLabel.getStyleClass().removeAll("alert-restricted");
+        alternarVisibilidade(avisoLabel, false);
+    }
+
+    private void alternarVisibilidade(Label label, boolean visivel) {
+        label.setVisible(visivel);
+        label.setManaged(visivel);
+    }
+
+    private static String valorSeguro(String valor) {
+        return valor != null ? valor : "—";
     }
 }

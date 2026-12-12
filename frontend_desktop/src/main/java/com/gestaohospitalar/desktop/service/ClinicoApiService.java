@@ -41,19 +41,22 @@ public class ClinicoApiService {
     }
 
     public LoginResult login(String email, String password) throws IOException, InterruptedException {
+        String emailLimpo = email == null ? "" : email.trim();
+        String senha = password == null ? "" : password;
+
         if (USE_MOCK) {
             Thread.sleep(200);
-            if ("enfermeiro@hospital.pt".equalsIgnoreCase(email.trim()) && "123456".equals(password)) {
+            if ("enfermeiro@hospital.pt".equalsIgnoreCase(emailLimpo) && "123456".equals(senha)) {
                 return new LoginResult("mock-token-clinico-123", "Enf. Ricardo Sousa", "ENFERMEIRO");
             }
-            if ("semacesso@hospital.pt".equalsIgnoreCase(email.trim()) && "123456".equals(password)) {
+            if ("semacesso@hospital.pt".equalsIgnoreCase(emailLimpo) && "123456".equals(senha)) {
                 return new LoginResult("mock-token-sem-permissao", "Utilizador Sem Permissão", "OUTRO");
             }
             throw new IllegalArgumentException("Credenciais inválidas. Verifique os dados e tente novamente.");
         }
 
         String jsonBody = String.format("{\"email\":\"%s\",\"password\":\"%s\"}",
-                escapeJson(email.trim()), escapeJson(password));
+                escapeJson(emailLimpo), escapeJson(senha));
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + "/api/auth/login"))
@@ -77,7 +80,7 @@ public class ClinicoApiService {
 
         return new LoginResult(
                 token,
-                nome != null && !nome.isBlank() ? nome : email.trim(),
+                nome != null && !nome.isBlank() ? nome : emailLimpo,
                 perfil != null && !perfil.isBlank() ? perfil : "CLINICO"
         );
     }
@@ -139,7 +142,7 @@ public class ClinicoApiService {
         int keyIndex = json.indexOf(pattern);
         if (keyIndex < 0) return null;
         int colonIndex = json.indexOf(":", keyIndex + pattern.length());
-        if (colonIndex < 0) return null;
+        if (keyIndex < 0 || colonIndex < 0) return null;
         int firstQuote = json.indexOf("\"", colonIndex + 1);
         if (firstQuote < 0) return null;
         int secondQuote = json.indexOf("\"", firstQuote + 1);

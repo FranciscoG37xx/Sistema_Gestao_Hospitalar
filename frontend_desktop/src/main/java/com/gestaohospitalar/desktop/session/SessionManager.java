@@ -27,7 +27,7 @@ public class SessionManager {
         return instance;
     }
 
-    public void setOnSessionExpiredCallback(Runnable callback) {
+    public synchronized void setOnSessionExpiredCallback(Runnable callback) {
         this.onSessionExpiredCallback = callback;
     }
 
@@ -53,9 +53,12 @@ public class SessionManager {
         }, INACTIVITY_TIMEOUT_MS);
     }
 
-    public synchronized void expirarSessao() {
-        limparDadosSessao(true);
-        Runnable cb = this.onSessionExpiredCallback;
+    public void expirarSessao() {
+        Runnable cb;
+        synchronized (this) {
+            limparDadosSessao(true);
+            cb = this.onSessionExpiredCallback;
+        }
         if (cb != null) {
             cb.run();
         }
@@ -105,6 +108,7 @@ public class SessionManager {
     }
 
     public synchronized boolean temPerfil(String perfilEsperado) {
-        return perfil != null && Objects.equals(perfil.toUpperCase(), perfilEsperado.toUpperCase());
+        return perfil != null && perfilEsperado != null
+                && Objects.equals(perfil.toUpperCase(), perfilEsperado.toUpperCase());
     }
 }

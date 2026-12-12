@@ -44,15 +44,24 @@ public class MainApp extends Application {
     private void mostrarLogin() {
         loginView.atualizarAvisoSessaoExpirada();
         Scene scene = new Scene(loginView.getRoot(), 460, 340);
+        aplicarEstilos(scene);
         stage.setScene(scene);
     }
 
     private void mostrarListaPacientes() {
         Scene scene = new Scene(pacientesView.getRoot(), 720, 460);
+        aplicarEstilos(scene);
         scene.addEventFilter(MouseEvent.ANY, e -> SessionManager.getInstance().renovarInatividade());
         scene.addEventFilter(KeyEvent.ANY, e -> SessionManager.getInstance().renovarInatividade());
         stage.setScene(scene);
         pacientesView.carregar();
+    }
+
+    private void aplicarEstilos(Scene scene) {
+        var cssUrl = getClass().getResource("/css/styles.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
     }
 
     public static void main(String[] args) {

@@ -12,6 +12,11 @@ import javafx.concurrent.Task;
 
 public class PacientesEnfermeiroController {
 
+    private static final String MENSAGEM_ACESSO_NEGADO_PADRAO =
+            "Acesso negado: não tem permissão para aceder a esta lista de pacientes.";
+    private static final String MENSAGEM_ERRO_GERAL =
+            "Não foi possível carregar a lista de pacientes atribuídos.";
+
     private final ClinicoApiService apiService;
     private final Runnable onSessaoExpirada;
 
@@ -29,14 +34,12 @@ public class PacientesEnfermeiroController {
     ) {
         if (!SessionManager.getInstance().isAutenticado()) {
             SessionManager.getInstance().expirarSessao();
-            if (onSessaoExpirada != null) {
-                Platform.runLater(onSessaoExpirada);
-            }
+            notificarSessaoExpirada();
             return;
         }
 
         if (onStartLoading != null) {
-            onStartLoading.run();
+            Platform.runLater(onStartLoading);
         }
 
         Task<List<PacienteAtribuido>> task = new Task<>() {
@@ -50,7 +53,9 @@ public class PacientesEnfermeiroController {
             if (onStopLoading != null) {
                 onStopLoading.run();
             }
-            onSuccess.accept(task.getValue());
+            if (onSuccess != null) {
+                Platform.runLater(() -> onSuccess.accept(task.getValue()));
+            }
         });
 
         task.setOnFailed(event -> {
@@ -59,13 +64,18 @@ public class PacientesEnfermeiroController {
             }
             Throwable ex = task.getException();
             if (ex instanceof SessaoExpiradaException) {
-                if (onSessaoExpirada != null) {
-                    Platform.runLater(onSessaoExpirada);
-                }
+                notificarSessaoExpirada();
             } else if (ex instanceof AcessoNegadoException) {
-                onAcessoNegado.accept(ex.getMessage());
+                String msg = (ex.getMessage() == null || ex.getMessage().isBlank())
+                        ? MENSAGEM_ACESSO_NEGADO_PADRAO
+                        : ex.getMessage();
+                if (onAcessoNegado != null) {
+                    Platform.runLater(() -> onAcessoNegado.accept(msg));
+                }
             } else {
-                onErroGeral.accept("Não foi possível carregar a lista de pacientes atribuídos.");
+                if (onErroGeral != null) {
+                    Platform.runLater(() -> onErroGeral.accept(MENSAGEM_ERRO_GERAL));
+                }
             }
         });
 
@@ -76,6 +86,10 @@ public class PacientesEnfermeiroController {
 
     public void logout() {
         SessionManager.getInstance().terminarSessao();
+        notificarSessaoExpirada();
+    }
+
+    private void notificarSessaoExpirada() {
         if (onSessaoExpirada != null) {
             Platform.runLater(onSessaoExpirada);
         }

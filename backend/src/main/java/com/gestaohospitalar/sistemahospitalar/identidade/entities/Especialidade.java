@@ -17,7 +17,7 @@ public class Especialidade implements Serializable {
     private Long id;
     private String nome;
 
-    private Especialidade() {}
+    protected Especialidade() {}
 
     public Especialidade(Long id, String nome) {
         this.id = id;

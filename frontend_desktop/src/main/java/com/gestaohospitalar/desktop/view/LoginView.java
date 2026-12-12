@@ -24,51 +24,49 @@ public class LoginView {
         this.root = new VBox(12);
         this.root.setPadding(new Insets(28));
         this.root.setAlignment(Pos.CENTER);
-        this.root.setMaxWidth(400);
+        this.root.setMaxWidth(420);
+        this.root.getStyleClass().add("card");
 
         Label titulo = new Label("Módulo Clínico — Iniciar Sessão");
-        titulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        titulo.getStyleClass().add("page-title");
 
-        this.avisoSessaoExpiradaLabel = new Label("A sua sessão expirou por inatividade ou tempo limite. Inicie sessão novamente.");
-        this.avisoSessaoExpiradaLabel.setWrapText(true);
-        this.avisoSessaoExpiradaLabel.setStyle(
-                "-fx-background-color: #fff3cd; -fx-text-fill: #664d03; -fx-padding: 10; -fx-background-radius: 6;"
+        this.avisoSessaoExpiradaLabel = new Label(
+                "A sua sessão expirou por inatividade ou tempo limite. Inicie sessão novamente."
         );
-        this.avisoSessaoExpiradaLabel.setVisible(false);
-        this.avisoSessaoExpiradaLabel.setManaged(false);
+        this.avisoSessaoExpiradaLabel.setWrapText(true);
+        this.avisoSessaoExpiradaLabel.getStyleClass().add("alert-restricted");
+        alternarVisibilidade(this.avisoSessaoExpiradaLabel, false);
 
         this.emailField = new TextField();
         this.emailField.setPromptText("Email profissional (ex: enfermeiro@hospital.pt)");
+        this.emailField.setPrefHeight(38);
 
         this.passwordField = new PasswordField();
         this.passwordField.setPromptText("Palavra-passe");
+        this.passwordField.setPrefHeight(38);
 
         this.erroLabel = new Label();
         this.erroLabel.setWrapText(true);
         this.erroLabel.setStyle("-fx-text-fill: #b02a37; -fx-font-weight: bold;");
-        this.erroLabel.setVisible(false);
-        this.erroLabel.setManaged(false);
+        alternarVisibilidade(this.erroLabel, false);
 
         this.entrarButton = new Button("Entrar");
         this.entrarButton.setMaxWidth(Double.MAX_VALUE);
+        this.entrarButton.setPrefHeight(40);
         this.entrarButton.setDefaultButton(true);
+        this.entrarButton.getStyleClass().add("btn-primary");
 
         this.entrarButton.setOnAction(e -> {
             limparErro();
             controller.autenticar(
                     emailField.getText(),
                     passwordField.getText(),
-                    () -> {
-                        entrarButton.setDisable(true);
-                        emailField.setDisable(true);
-                        passwordField.setDisable(true);
-                    },
-                    () -> {
-                        entrarButton.setDisable(false);
-                        emailField.setDisable(false);
-                        passwordField.setDisable(false);
-                    },
-                    this::mostrarErro
+                    () -> definirEstadoCarregando(true),
+                    () -> definirEstadoCarregando(false),
+                    mensagem -> {
+                        passwordField.clear();
+                        mostrarErro(mensagem);
+                    }
             );
         });
 
@@ -90,22 +88,32 @@ public class LoginView {
 
     public void atualizarAvisoSessaoExpirada() {
         boolean expirada = SessionManager.getInstance().isSessaoExpirada();
-        avisoSessaoExpiradaLabel.setVisible(expirada);
-        avisoSessaoExpiradaLabel.setManaged(expirada);
+        alternarVisibilidade(avisoSessaoExpiradaLabel, expirada);
         if (expirada) {
+            passwordField.clear();
+            limparErro();
             SessionManager.getInstance().limparAvisoSessaoExpirada();
         }
     }
 
+    private void definirEstadoCarregando(boolean carregando) {
+        entrarButton.setDisable(carregando);
+        emailField.setDisable(carregando);
+        passwordField.setDisable(carregando);
+    }
+
     private void mostrarErro(String mensagem) {
         erroLabel.setText(mensagem);
-        erroLabel.setVisible(true);
-        erroLabel.setManaged(true);
+        alternarVisibilidade(erroLabel, true);
     }
 
     private void limparErro() {
         erroLabel.setText("");
-        erroLabel.setVisible(false);
-        erroLabel.setManaged(false);
+        alternarVisibilidade(erroLabel, false);
+    }
+
+    private void alternarVisibilidade(Label label, boolean visivel) {
+        label.setVisible(visivel);
+        label.setManaged(visivel);
     }
 }
