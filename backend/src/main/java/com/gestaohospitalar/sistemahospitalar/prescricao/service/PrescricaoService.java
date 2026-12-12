@@ -2,6 +2,7 @@ package com.gestaohospitalar.sistemahospitalar.prescricao.service;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.service.ConsultaService;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.Alergia;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.MedicoService;
@@ -47,6 +48,16 @@ public class PrescricaoService {
         LocalDate expirationDate = initialDate.toLocalDate().plusDays(30);
 
         Consulta consulta = consultaService.findById(consultaId);
+
+        ProcessoClinico processoClinico = consulta.getPaciente().getProcessoClinico();
+
+        for(Alergia a : processoClinico.getAlergia()) {
+
+            if(medicamento.getSubstancia().contains(a.getSubstancia())) {
+                throw new IllegalStateException("Patient is allergic to one of the substances");
+            }
+
+        }
 
         Prescricao prescricao = new Prescricao(null, initialDate, expirationDate, EstadoPrescricao.EMITIDA, true, consulta, medico, consulta.getPaciente().getProcessoClinico());
 

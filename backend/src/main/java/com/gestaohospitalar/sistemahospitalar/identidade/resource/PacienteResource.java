@@ -56,7 +56,7 @@ public class PacienteResource {
         return ResponseEntity.ok().body(listDto);
     }
 
-    @GetMapping(value = "/prescription/{id}")
+    @GetMapping(value = "/prescriptions/{id}")
     public ResponseEntity<Set<PrescricaoDTO>> findALlPrescriptions(@PathVariable Long id) {
         Paciente obj = service.findById(id);
         Set<Prescricao> list = obj.getProcessoClinico().getPrescricao();
