@@ -73,16 +73,13 @@ public class PacientesEnfermeiroView {
 
         TableColumn<PacienteAtribuido, String> colEstado = new TableColumn<>("Estado Clínico");
         colEstado.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().estadoClinico())));
-        colEstado.setPrefWidth(150);
+        colEstado.setPrefWidth(160);
 
-        TableColumn<PacienteAtribuido, String> colQuarto = new TableColumn<>("Localização / Cama");
-        colQuarto.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().quarto())));
-        colQuarto.setPrefWidth(180);
+        TableColumn<PacienteAtribuido, String> colLocalizacao = new TableColumn<>("Localização / Registo");
+        colLocalizacao.setCellValueFactory(data -> new SimpleStringProperty(valorSeguro(data.getValue().quarto())));
+        colLocalizacao.setPrefWidth(190);
 
-        tabelaPacientes.getColumns().add(colNome);
-        tabelaPacientes.getColumns().add(colUtente);
-        tabelaPacientes.getColumns().add(colEstado);
-        tabelaPacientes.getColumns().add(colQuarto);
+        tabelaPacientes.getColumns().addAll(List.of(colNome, colUtente, colEstado, colLocalizacao));
 
         VBox centro = new VBox(10, avisoLabel, tabelaPacientes);
         VBox.setVgrow(tabelaPacientes, Priority.ALWAYS);
@@ -98,7 +95,7 @@ public class PacientesEnfermeiroView {
     public void carregar() {
         String nome = SessionManager.getInstance().getUtilizadorNome();
         String perfil = SessionManager.getInstance().getPerfil();
-        utilizadorLabel.setText("Pacientes Atribuídos — " + (nome != null ? nome : "Utilizador")
+        utilizadorLabel.setText("Processos Clínicos — " + (nome != null ? nome : "Utilizador")
                 + (perfil != null ? " (" + perfil + ")" : ""));
 
         esconderAviso();
