@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -65,6 +66,8 @@ public class TestConfig implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(10);
+
         Morada m1 = new Morada("Praceta de Goa", "3800-000", "Aveiro");
 
         Substancia s1 = new Substancia(null, "Amoxicilina");
@@ -98,8 +101,8 @@ public class TestConfig implements CommandLineRunner {
 
         alergiaRepository.save(a1);
 
-        Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", "1010", true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1, pc1);
-        Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", "1011", true, "11239183", LocalDate.parse("2001-03-12"), "213982713", m1, pc2);
+        Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", encoder.encode("1010"), true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1, pc1);
+        Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", encoder.encode("1011"), true, "11239183", LocalDate.parse("2001-03-12"), "213982713", m1, pc2);
 
         pacienteRepository.saveAll(Arrays.asList(p1, p2));
 
@@ -110,8 +113,8 @@ public class TestConfig implements CommandLineRunner {
 
         especialidadeRepo.saveAll(Arrays.asList(e1, e2));
 
-        Medico med1 = new Medico(null, "Henrique", "henrique@gmail.com", "1010", true, "131622");
-        Medico med2 = new Medico(null, "Jony", "jony@gmail.com", "1010", true, "111322");
+        Medico med1 = new Medico(null, "Henrique", "henrique@gmail.com", encoder.encode("1010"), true, "131622");
+        Medico med2 = new Medico(null, "Jony", "jony@gmail.com", encoder.encode("1010"), true, "111322");
 
 
         Collections.addAll(med1.getEspecialidade(), e1, e2);
