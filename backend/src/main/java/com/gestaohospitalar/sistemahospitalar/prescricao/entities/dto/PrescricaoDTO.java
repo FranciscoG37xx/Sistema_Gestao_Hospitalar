@@ -6,6 +6,8 @@ import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.LinhaPrescricao;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import com.gestaohospitalar.sistemahospitalar.prescricao.enums.EstadoPrescricao;
+import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
+import com.gestaohospitalar.sistemahospitalar.validacao.entities.dto.AlertaClinicoDTO;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -21,6 +23,8 @@ public class PrescricaoDTO {
     private boolean renovavel;
     private Set<LinhaPrescricaoDTO> linhaPrescricaoDTO  = new HashSet<>();
 
+    private Set<AlertaClinicoDTO> alertas = new HashSet<>();
+
     public PrescricaoDTO() {
     }
 
@@ -32,6 +36,10 @@ public class PrescricaoDTO {
         for(LinhaPrescricao lp : obj.getLinhaPrescricao()) {
             LinhaPrescricaoDTO lpDTO = new LinhaPrescricaoDTO(lp);
             linhaPrescricaoDTO.add(lpDTO);
+        }
+        for(AlertaClinico a : obj.getAlertaClinico()) {
+            AlertaClinicoDTO alertasDTO = new AlertaClinicoDTO(a);
+            alertas.add(alertasDTO);
         }
     }
 
@@ -69,5 +77,9 @@ public class PrescricaoDTO {
 
     public Set<LinhaPrescricaoDTO> getLinhaPrescricaoDTO() {
         return linhaPrescricaoDTO;
+    }
+
+    public Set<AlertaClinicoDTO> getAlertas() {
+        return alertas;
     }
 }
