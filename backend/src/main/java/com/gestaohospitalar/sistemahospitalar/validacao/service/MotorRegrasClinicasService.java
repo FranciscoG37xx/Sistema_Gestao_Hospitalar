@@ -28,7 +28,7 @@ public class MotorRegrasClinicasService {
         for(Alergia a : processoClinico.getAlergia()) {
 
             if(medicamento.getSubstancia().contains(a.getSubstancia())) {
-                AlertaClinico alerta = new AlertaClinico(null, "Patient allergic to the substance", NivelAlerta.BLOQUEANTE, "ALERGIA", null, null, linhaPrescricao.getPrescricao(), null);
+                AlertaClinico alerta = new AlertaClinico(null, "Patient allergic to the substance", NivelAlerta.BLOQUEANTE, "ALLERGY", null, null, linhaPrescricao.getPrescricao(), null);
                 alertaClinico.add(alerta);
             }
         }

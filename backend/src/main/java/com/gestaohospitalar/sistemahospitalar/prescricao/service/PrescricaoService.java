@@ -74,13 +74,15 @@ public class PrescricaoService {
         for(AlertaClinico a : alertaClinico) {
             NivelAlerta nivel = a.getNivel();
 
-            if(nivel == NivelAlerta.BLOQUEANTE) {
-                throw new IllegalStateException("Patient is allergic to one of the substances");
-            }
-
-            if(nivel == NivelAlerta.AVISO) {
+            if(nivel == NivelAlerta.BLOQUEANTE || nivel == NivelAlerta.AVISO) {
                 if(linhaPrescricaoDTO.getJustificacao() == null) {
-                    throw new IllegalStateException("No justification provided");
+                    if(a.getRegra().equals("DOSAGE")) {
+                        throw new IllegalStateException("No justification for dosage provided");
+                    } else if (a.getRegra().equals("ALLERGY")) {
+                        throw new IllegalStateException("No justification provided to prescript allergic medication");
+                    } else {
+                        throw new IllegalStateException("No justification provided");
+                    }
                 } else {
                     a.setJustificacao(linhaPrescricaoDTO.getJustificacao());
                     a.setConfirmadoEm(LocalDateTime.now());
