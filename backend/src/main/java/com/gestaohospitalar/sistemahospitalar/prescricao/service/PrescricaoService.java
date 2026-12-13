@@ -13,17 +13,25 @@ import com.gestaohospitalar.sistemahospitalar.prescricao.entities.dto.LinhaPresc
 import com.gestaohospitalar.sistemahospitalar.prescricao.enums.EstadoPrescricao;
 import com.gestaohospitalar.sistemahospitalar.prescricao.repository.LinhaPrescricaoRepository;
 import com.gestaohospitalar.sistemahospitalar.prescricao.repository.PrescricaoRepository;
+import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
+import com.gestaohospitalar.sistemahospitalar.validacao.entities.enums.NivelAlerta;
+import com.gestaohospitalar.sistemahospitalar.validacao.repository.AlertaClinicoRepository;
+import com.gestaohospitalar.sistemahospitalar.validacao.service.MotorRegrasClinicasService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class PrescricaoService {
 
     @Autowired
     private PrescricaoRepository repo;
+
+    @Autowired
+    private AlertaClinicoRepository alertaClinicoRepository;
 
     @Autowired
     private LinhaPrescricaoRepository linhaPrescricaoRepository;
@@ -36,6 +44,10 @@ public class PrescricaoService {
 
     @Autowired
     private ConsultaService consultaService;
+
+    @Autowired
+    private MotorRegrasClinicasService motorRegrasClinicasService;
+
 
     public Prescricao create(LinhaPrescricaoDTO linhaPrescricaoDTO, Long medicoId, Long consultaId, Long medicamentoId) {
 
@@ -51,21 +63,35 @@ public class PrescricaoService {
 
         ProcessoClinico processoClinico = consulta.getPaciente().getProcessoClinico();
 
-        for(Alergia a : processoClinico.getAlergia()) {
-
-            if(medicamento.getSubstancia().contains(a.getSubstancia())) {
-                throw new IllegalStateException("Patient is allergic to one of the substances");
-            }
-
-        }
-
         Prescricao prescricao = new Prescricao(null, initialDate, expirationDate, EstadoPrescricao.EMITIDA, true, consulta, medico, consulta.getPaciente().getProcessoClinico());
 
         LinhaPrescricao linhaPrescricao = new LinhaPrescricao(null, linhaPrescricaoDTO.getDose(), linhaPrescricaoDTO.getPosologia(), linhaPrescricaoDTO.getDuracaoDias(), prescricao, medicamento);
 
         prescricao.getLinhaPrescricao().add(linhaPrescricao);
 
+        List<AlertaClinico> alertaClinico = motorRegrasClinicasService.verify(linhaPrescricao, processoClinico);
+
+        for(AlertaClinico a : alertaClinico) {
+            NivelAlerta nivel = a.getNivel();
+
+            if(nivel == NivelAlerta.BLOQUEANTE) {
+                throw new IllegalStateException("Patient is allergic to one of the substances");
+            }
+
+            if(nivel == NivelAlerta.AVISO) {
+                if(linhaPrescricaoDTO.getJustificacao() == null) {
+                    throw new IllegalStateException("No justification provided");
+                } else {
+                    a.setJustificacao(linhaPrescricaoDTO.getJustificacao());
+                    a.setConfirmadoEm(LocalDateTime.now());
+                    a.setMedico(medico);
+                }
+            }
+        }
+
         repo.save(prescricao);
+
+        alertaClinicoRepository.saveAll(alertaClinico);
 
         linhaPrescricaoRepository.save(linhaPrescricao);
 

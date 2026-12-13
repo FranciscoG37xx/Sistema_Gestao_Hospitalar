@@ -4,6 +4,7 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.prescricao.enums.EstadoPrescricao;
+import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -38,6 +39,9 @@ public class Prescricao {
     @ManyToOne
     @JoinColumn(name = "processo_clinico_id")
     private ProcessoClinico processoClinico;
+
+    @OneToMany(mappedBy = "prescricao")
+    private Set<AlertaClinico> alertaClinico = new HashSet<>();
 
     public Prescricao() {
     }
@@ -120,6 +124,10 @@ public class Prescricao {
 
     public void setProcessoClinico(ProcessoClinico processoClinico) {
         this.processoClinico = processoClinico;
+    }
+
+    public Set<AlertaClinico> getAlertaClinico() {
+        return alertaClinico;
     }
 
     @Override

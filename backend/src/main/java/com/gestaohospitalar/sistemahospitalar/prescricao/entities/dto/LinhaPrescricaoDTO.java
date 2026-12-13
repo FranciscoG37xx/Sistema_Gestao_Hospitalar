@@ -16,6 +16,7 @@ public class LinhaPrescricaoDTO {
     private String nomeMedicamento;
     private String dosagemMedicamento;
     private int doseMaxDiariaMg;
+    private String justificacao;
 
     public LinhaPrescricaoDTO() {
     }
@@ -84,5 +85,9 @@ public class LinhaPrescricaoDTO {
 
     public void setDoseMaxDiariaMg(int doseMaxDiariaMg) {
         this.doseMaxDiariaMg = doseMaxDiariaMg;
+    }
+
+    public String getJustificacao() {
+        return justificacao;
     }
 }
