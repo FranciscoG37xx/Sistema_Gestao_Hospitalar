@@ -3,9 +3,14 @@ package com.gestaohospitalar.sistemahospitalar.identidade.resource;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.dto.ConsultaDTO;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.NotaClinicaDTO;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.ProcessoClinicoDTO;
+import com.gestaohospitalar.sistemahospitalar.clinico.repository.AtribuicaoClinicaRepository;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
+import com.gestaohospitalar.sistemahospitalar.identidade.service.MedicoService;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.dto.PrescricaoDTO;
@@ -26,6 +31,9 @@ public class PacienteResource {
 
     @Autowired
     private PacienteService service;
+
+    @Autowired
+    private MedicoService medicoService;
 
     @GetMapping
     public ResponseEntity<List<PacienteDTO>> findAll() {
@@ -62,5 +70,11 @@ public class PacienteResource {
         Set<Prescricao> list = obj.getProcessoClinico().getPrescricao();
         Set<PrescricaoDTO> listDto = list.stream().map(x -> new PrescricaoDTO(x)).collect(Collectors.toSet());
         return ResponseEntity.ok().body(listDto);
+    }
+
+    @GetMapping(value = "/{patientId}/clinical/{doctorId}")
+    public ResponseEntity<ProcessoClinicoDTO> getPatientClinicalProccess(@PathVariable Long patientId, @PathVariable Long doctorId) {
+        ProcessoClinico obj = service.findClinicalProcess(doctorId, patientId);
+        return ResponseEntity.ok().body(new ProcessoClinicoDTO(obj));
     }
 }

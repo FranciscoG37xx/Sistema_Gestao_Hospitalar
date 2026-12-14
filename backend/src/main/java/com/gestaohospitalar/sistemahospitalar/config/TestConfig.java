@@ -9,9 +9,11 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRep
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.Alergia;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.AtribuicaoClinica;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.enums.Gravidade;
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.AlergiaRepository;
+import com.gestaohospitalar.sistemahospitalar.clinico.repository.AtribuicaoClinicaRepository;
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.ProcessoClinicoRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
@@ -24,6 +26,7 @@ import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Medicamento;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Substancia;
 import com.gestaohospitalar.sistemahospitalar.prescricao.repository.MedicamentoRepository;
 import com.gestaohospitalar.sistemahospitalar.prescricao.repository.SubstanciaRepository;
+import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
@@ -61,6 +64,8 @@ public class TestConfig implements CommandLineRunner {
     private AlergiaRepository alergiaRepository;
     @Autowired
     private MedicamentoRepository medicamentoRepository;
+    @Autowired
+    private AtribuicaoClinicaRepository atribuicaoClinicaRepository;
 
 
     @Override
@@ -95,6 +100,8 @@ public class TestConfig implements CommandLineRunner {
 
         processoClinicoRepo.saveAll(Arrays.asList(pc1, pc2));
 
+
+
         Alergia a1 = new Alergia(null, Gravidade.GRAVE, "Reação anafilática em 2020", pc1);
 
         a1.setSubstancia(s1);
@@ -121,6 +128,10 @@ public class TestConfig implements CommandLineRunner {
         med2.getEspecialidade().add(e2);
 
         medicoRepo.saveAll(Arrays.asList(med1, med2));
+
+        AtribuicaoClinica atribuicaoClinica = new AtribuicaoClinica(LocalDate.of(2020, 10, 12), null, pc1, med1);
+
+        atribuicaoClinicaRepository.save(atribuicaoClinica);
 
         HorarioTrabalho h1 = new HorarioTrabalho(null, DayOfWeek.MONDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med1);
         HorarioTrabalho h2 = new HorarioTrabalho(null, DayOfWeek.TUESDAY, LocalTime.parse("10:10"), LocalTime.parse("12:45"), 30, true, med1);
