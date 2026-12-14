@@ -1,6 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.exceptions.resources;
 
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.AccessDeniedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.springframework.http.HttpStatus;
@@ -37,6 +38,16 @@ public class ResourceExceptionHandler {
         String error = "Optimistic Locking";
         String message = "This slot is no longer available";
         HttpStatus status = HttpStatus.CONFLICT;
+        StandardError err = new StandardError(Instant.now(), status.value(), error, message, request.getRequestURI());
+
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<StandardError> accessDenied(AccessDeniedException e, HttpServletRequest request) {
+        String error = "Access Denied";
+        String message = "You're not allowed to access this";
+        HttpStatus status = HttpStatus.FORBIDDEN;
         StandardError err = new StandardError(Instant.now(), status.value(), error, message, request.getRequestURI());
 
         return ResponseEntity.status(status).body(err);

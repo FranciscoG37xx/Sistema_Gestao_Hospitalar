@@ -3,6 +3,7 @@ package com.gestaohospitalar.sistemahospitalar.identidade.service;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.ProcessoClinicoDTO;
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.AtribuicaoClinicaRepository;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.AccessDeniedException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.dto.PacienteDTO;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.PacienteRepository;
@@ -42,7 +43,7 @@ public class PacienteService {
         if(isThereAnyClinicalProcess) {
             return processoClinico;
         } else {
-            throw new IllegalStateException("Access denied");
+            throw new AccessDeniedException(paciente);
         }
     }
     
