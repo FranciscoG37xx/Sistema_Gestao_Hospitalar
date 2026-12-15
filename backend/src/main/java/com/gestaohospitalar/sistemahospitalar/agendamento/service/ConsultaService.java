@@ -1,9 +1,12 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.service;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.PedidoListaEspera;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoPedidoEspera;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRepository;
+import com.gestaohospitalar.sistemahospitalar.agendamento.repository.PedidoListaEsperaRepository;
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.AcessoNegadoException;
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.ConsultaNaoAlteravelException;
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
@@ -31,6 +34,9 @@ public class ConsultaService {
 
     @Autowired
     private PacienteService pacienteService;
+
+    @Autowired
+    private PedidoListaEsperaRepository repoEspera;
 
     public Consulta findById(Long id) {
         return repo.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
@@ -116,9 +122,18 @@ public class ConsultaService {
      * to the oldest compatible request.
      */
     @Transactional
-    public void libertarVaga(Vaga vaga) {
+    public void libertarVaga(Vaga vaga  ) {
         vaga.libertar();
         vagaService.save(vaga);
+        List<PedidoListaEspera> listaAtivosAsc = repoEspera.findByEstadoOrderByDataPedidoAsc(EstadoPedidoEspera.ATIVO);
+        for(PedidoListaEspera pedido : listaAtivosAsc){
+            if(pedido.eCompativel(vaga)){
+                Consulta novaConsulta = schedule(vaga.getId() , pedido.getPaciente().getId());
+                pedido.atender(novaConsulta);
+                repoEspera.save(pedido);
+                return ;
+            }
+        }
     }
 
     private void verificarDono(Consulta consulta, Long pacienteId) {
