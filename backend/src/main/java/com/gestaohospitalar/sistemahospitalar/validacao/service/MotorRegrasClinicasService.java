@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -25,7 +26,9 @@ public class MotorRegrasClinicasService {
 
         Medicamento medicamento = linhaPrescricao.getMedicamento();
 
+
         for(Alergia a : processoClinico.getAlergia()) {
+
 
             if(medicamento.getSubstancia().contains(a.getSubstancia())) {
                 AlertaClinico alerta = new AlertaClinico(null, "Patient allergic to the substance", NivelAlerta.BLOQUEANTE, "ALLERGY", null, null, linhaPrescricao.getPrescricao(), null);
@@ -37,6 +40,8 @@ public class MotorRegrasClinicasService {
             AlertaClinico alerta = new AlertaClinico(null, "Maximum dosage reached for this medication", NivelAlerta.AVISO, "DOSAGE", null, null, linhaPrescricao.getPrescricao(), null);
             alertaClinico.add(alerta);
         }
+
+        alertaClinico.sort(Comparator.comparing(AlertaClinico::getNivel));
 
         return alertaClinico;
     }

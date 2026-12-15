@@ -4,6 +4,7 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.service.ConsultaService;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.Alergia;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
+import com.gestaohospitalar.sistemahospitalar.exceptions.services.ClinicalAlertException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.MedicoService;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.LinhaPrescricao;
@@ -77,11 +78,11 @@ public class PrescricaoService {
             if(nivel == NivelAlerta.BLOQUEANTE || nivel == NivelAlerta.AVISO) {
                 if(linhaPrescricaoDTO.getJustificacao() == null) {
                     if(a.getRegra().equals("DOSAGE")) {
-                        throw new IllegalStateException("No justification for dosage provided");
+                        throw new ClinicalAlertException(alertaClinico, "No justification for dosage provided");
                     } else if (a.getRegra().equals("ALLERGY")) {
-                        throw new IllegalStateException("No justification provided to prescript allergic medication");
+                        throw new ClinicalAlertException(alertaClinico, "No justification provided to prescript allergic medication");
                     } else {
-                        throw new IllegalStateException("No justification provided");
+                        throw new ClinicalAlertException(alertaClinico, "No justification provided");
                     }
                 } else {
                     a.setJustificacao(linhaPrescricaoDTO.getJustificacao());
