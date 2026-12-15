@@ -3,15 +3,11 @@ package com.gestaohospitalar.desktop.controller;
 import com.gestaohospitalar.desktop.service.ClinicoApiService;
 import com.gestaohospitalar.desktop.service.ClinicoApiService.LoginResult;
 import com.gestaohospitalar.desktop.session.SessionManager;
-import javafx.application.Platform;
-import javafx.concurrent.Task;
-
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 
 public class LoginController {
-
-    private static final String MENSAGEM_ERRO_GENERICA =
-            "Credenciais inválidas. Verifique os dados e tente novamente.";
 
     private final ClinicoApiService apiService;
     private final Runnable onLoginSucesso;
@@ -24,57 +20,44 @@ public class LoginController {
     public void autenticar(
             String email,
             String password,
-            Runnable onStartLoading,
-            Runnable onStopLoading,
-            Consumer<String> onError
+            Runnable onInicio,
+            Runnable onFim,
+            Consumer<String> onErro
     ) {
-        String emailLimpo = email == null ? "" : email.trim();
-        if (emailLimpo.isBlank() || password == null || password.isBlank()) {
-            notificarErro(onError, MENSAGEM_ERRO_GENERICA);
-            return;
+        if (onInicio != null) {
+            onInicio.run();
         }
 
-        if (onStartLoading != null) {
-            Platform.runLater(onStartLoading);
-        }
+        CompletableFuture.runAsync(() -> {
+            try {
+                LoginResult resultado = apiService.login(email, password);
+                SessionManager.getInstance().iniciarSessao(
+                        resultado.token(),
+                        resultado.nome(),
+                        resultado.perfil()
+                );
 
-        Task<LoginResult> task = new Task<>() {
-            @Override
-            protected LoginResult call() throws Exception {
-                return apiService.login(emailLimpo, password);
-            }
-        };
-
-        task.setOnSucceeded(event -> {
-            if (onStopLoading != null) {
-                onStopLoading.run();
-            }
-            LoginResult result = task.getValue();
-            if (result == null) {
-                notificarErro(onError, MENSAGEM_ERRO_GENERICA);
-                return;
-            }
-            SessionManager.getInstance().iniciarSessao(result.token(), result.nome(), result.perfil());
-            if (onLoginSucesso != null) {
-                Platform.runLater(onLoginSucesso);
+                Platform.runLater(() -> {
+                    if (onFim != null) {
+                        onFim.run();
+                    }
+                    if (onLoginSucesso != null) {
+                        onLoginSucesso.run();
+                    }
+                });
+            } catch (Exception ex) {
+                String mensagem = (ex.getMessage() != null && !ex.getMessage().isBlank())
+                        ? ex.getMessage()
+                        : "Não foi possível iniciar sessão.";
+                Platform.runLater(() -> {
+                    if (onFim != null) {
+                        onFim.run();
+                    }
+                    if (onErro != null) {
+                        onErro.accept(mensagem);
+                    }
+                });
             }
         });
-
-        task.setOnFailed(event -> {
-            if (onStopLoading != null) {
-                onStopLoading.run();
-            }
-            notificarErro(onError, MENSAGEM_ERRO_GENERICA);
-        });
-
-        Thread worker = new Thread(task, "login-clinico-thread");
-        worker.setDaemon(true);
-        worker.start();
-    }
-
-    private void notificarErro(Consumer<String> onError, String mensagem) {
-        if (onError != null) {
-            Platform.runLater(() -> onError.accept(mensagem));
-        }
     }
 }

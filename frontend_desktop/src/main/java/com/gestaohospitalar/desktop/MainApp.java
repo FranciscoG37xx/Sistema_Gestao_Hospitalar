@@ -6,11 +6,9 @@ import com.gestaohospitalar.desktop.service.ClinicoApiService;
 import com.gestaohospitalar.desktop.session.SessionManager;
 import com.gestaohospitalar.desktop.view.LoginView;
 import com.gestaohospitalar.desktop.view.PacientesEnfermeiroView;
+import java.net.URL;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.scene.Scene;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 
 public class MainApp extends Application {
@@ -26,41 +24,36 @@ public class MainApp extends Application {
 
         ClinicoApiService apiService = new ClinicoApiService();
 
-        SessionManager.getInstance().setOnSessionExpiredCallback(() ->
-                Platform.runLater(this::mostrarLogin)
+        this.loginView = new LoginView(
+                new LoginController(apiService, this::abrirVistaClinica)
         );
 
-        LoginController loginController = new LoginController(apiService, this::mostrarListaPacientes);
-        this.loginView = new LoginView(loginController);
+        this.pacientesView = new PacientesEnfermeiroView(
+                new PacientesEnfermeiroController(apiService, this::abrirLogin)
+        );
 
-        PacientesEnfermeiroController pacientesController =
-                new PacientesEnfermeiroController(apiService, this::mostrarLogin);
-        this.pacientesView = new PacientesEnfermeiroView(pacientesController);
+        Scene scene = new Scene(loginView.getRoot(), 1024, 640);
+        URL cssUrl = getClass().getResource("/css/styles.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
 
-        mostrarLogin();
+        this.stage.setScene(scene);
         this.stage.show();
     }
 
-    private void mostrarLogin() {
-        loginView.atualizarAvisoSessaoExpirada();
-        Scene scene = new Scene(loginView.getRoot(), 460, 340);
-        aplicarEstilos(scene);
-        stage.setScene(scene);
-    }
-
-    private void mostrarListaPacientes() {
-        Scene scene = new Scene(pacientesView.getRoot(), 720, 460);
-        aplicarEstilos(scene);
-        scene.addEventFilter(MouseEvent.ANY, e -> SessionManager.getInstance().renovarInatividade());
-        scene.addEventFilter(KeyEvent.ANY, e -> SessionManager.getInstance().renovarInatividade());
-        stage.setScene(scene);
+    private void abrirVistaClinica() {
+        if (stage.getScene() != null) {
+            stage.getScene().setRoot(pacientesView.getRoot());
+        }
         pacientesView.carregar();
     }
 
-    private void aplicarEstilos(Scene scene) {
-        var cssUrl = getClass().getResource("/css/styles.css");
-        if (cssUrl != null) {
-            scene.getStylesheets().add(cssUrl.toExternalForm());
+    private void abrirLogin() {
+        SessionManager.getInstance().expirarSessao();
+        loginView.limparCampos();
+        if (stage.getScene() != null) {
+            stage.getScene().setRoot(loginView.getRoot());
         }
     }
 

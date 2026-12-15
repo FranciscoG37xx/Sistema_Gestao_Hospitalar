@@ -1,7 +1,6 @@
 package com.gestaohospitalar.desktop.view;
 
 import com.gestaohospitalar.desktop.controller.LoginController;
-import com.gestaohospitalar.desktop.session.SessionManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -14,92 +13,69 @@ import javafx.scene.layout.VBox;
 public class LoginView {
 
     private final VBox root;
-    private final Label avisoSessaoExpiradaLabel;
-    private final Label erroLabel;
+    private final LoginController controller;
     private final TextField emailField;
     private final PasswordField passwordField;
     private final Button entrarButton;
+    private final Label erroLabel;
 
     public LoginView(LoginController controller) {
+        this.controller = controller;
         this.root = new VBox(12);
-        this.root.setPadding(new Insets(28));
         this.root.setAlignment(Pos.CENTER);
-        this.root.setMaxWidth(420);
-        this.root.getStyleClass().add("card");
+        this.root.setPadding(new Insets(32));
 
-        Label titulo = new Label("Módulo Clínico — Iniciar Sessão");
+        VBox card = new VBox(12);
+        card.setMaxWidth(380);
+        card.setPadding(new Insets(24));
+        card.getStyleClass().add("card");
+
+        Label titulo = new Label("Módulo Clínico");
         titulo.getStyleClass().add("page-title");
 
-        this.avisoSessaoExpiradaLabel = new Label(
-                "A sua sessão expirou por inatividade ou tempo limite. Inicie sessão novamente."
-        );
-        this.avisoSessaoExpiradaLabel.setWrapText(true);
-        this.avisoSessaoExpiradaLabel.getStyleClass().add("alert-restricted");
-        alternarVisibilidade(this.avisoSessaoExpiradaLabel, false);
+        Label subtitulo = new Label("Inicie sessão para aceder aos processos clínicos.");
+        subtitulo.setWrapText(true);
 
         this.emailField = new TextField();
-        this.emailField.setPromptText("Email profissional (ex: enfermeiro@hospital.pt)");
-        this.emailField.setPrefHeight(38);
+        this.emailField.setPromptText("Email (ex.: enfermeiro@hospital.pt)");
 
         this.passwordField = new PasswordField();
         this.passwordField.setPromptText("Palavra-passe");
-        this.passwordField.setPrefHeight(38);
+        this.passwordField.setOnAction(e -> submeter());
 
         this.erroLabel = new Label();
         this.erroLabel.setWrapText(true);
-        this.erroLabel.setStyle("-fx-text-fill: #b02a37; -fx-font-weight: bold;");
+        this.erroLabel.getStyleClass().add("alert-restricted");
         alternarVisibilidade(this.erroLabel, false);
 
         this.entrarButton = new Button("Entrar");
-        this.entrarButton.setMaxWidth(Double.MAX_VALUE);
-        this.entrarButton.setPrefHeight(40);
-        this.entrarButton.setDefaultButton(true);
         this.entrarButton.getStyleClass().add("btn-primary");
+        this.entrarButton.setMaxWidth(Double.MAX_VALUE);
+        this.entrarButton.setOnAction(e -> submeter());
 
-        this.entrarButton.setOnAction(e -> {
-            limparErro();
-            controller.autenticar(
-                    emailField.getText(),
-                    passwordField.getText(),
-                    () -> definirEstadoCarregando(true),
-                    () -> definirEstadoCarregando(false),
-                    mensagem -> {
-                        passwordField.clear();
-                        mostrarErro(mensagem);
-                    }
-            );
-        });
-
-        this.root.getChildren().addAll(
-                titulo,
-                avisoSessaoExpiradaLabel,
-                emailField,
-                passwordField,
-                erroLabel,
-                entrarButton
-        );
-
-        atualizarAvisoSessaoExpirada();
+        card.getChildren().addAll(titulo, subtitulo, emailField, passwordField, erroLabel, entrarButton);
+        this.root.getChildren().add(card);
     }
 
     public Parent getRoot() {
         return root;
     }
 
-    public void atualizarAvisoSessaoExpirada() {
-        boolean expirada = SessionManager.getInstance().isSessaoExpirada();
-        alternarVisibilidade(avisoSessaoExpiradaLabel, expirada);
-        if (expirada) {
-            passwordField.clear();
-            limparErro();
-            SessionManager.getInstance().limparAvisoSessaoExpirada();
-        }
+    public void limparCampos() {
+        emailField.clear();
+        passwordField.clear();
+        esconderErro();
     }
 
-    private void definirEstadoCarregando(boolean carregando) {
-        entrarButton.setDisable(carregando);
-        emailField.setDisable(carregando);
-        passwordField.setDisable(carregando);
+    private void submeter() {
+        esconderErro();
+        controller.autenticar(
+                emailField.getText(),
+                passwordField.getText(),
+                () -> entrarButton.setDisable(true),
+                () -> entrarButton.setDisable(false),
+                this::mostrarErro
+        );
     }
 
     private void mostrarErro(String mensagem) {
@@ -107,12 +83,12 @@ public class LoginView {
         alternarVisibilidade(erroLabel, true);
     }
 
-    private void limparErro() {
+    private void esconderErro() {
         erroLabel.setText("");
         alternarVisibilidade(erroLabel, false);
     }
 
-    private void alternarVisibilidade(Label label, boolean visivel) {
+    private static void alternarVisibilidade(Label label, boolean visivel) {
         label.setVisible(visivel);
         label.setManaged(visivel);
     }

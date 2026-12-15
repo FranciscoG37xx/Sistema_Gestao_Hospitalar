@@ -1,114 +1,72 @@
 package com.gestaohospitalar.desktop.session;
 
-import java.util.Objects;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.time.Duration;
+import java.time.Instant;
 
 public class SessionManager {
 
-    private static final long INACTIVITY_TIMEOUT_MS = 15L * 60L * 1000L; // 15 minutos
-
-    private static SessionManager instance;
+    private static final SessionManager INSTANCE = new SessionManager();
+    private static final Duration TIMEOUT_INATIVIDADE = Duration.ofMinutes(30);
 
     private String token;
     private String utilizadorNome;
     private String perfil;
-    private boolean sessaoExpirada;
-    private Timer inactivityTimer;
-    private Runnable onSessionExpiredCallback;
+    private Instant ultimaAtividade;
 
     private SessionManager() {
     }
 
-    public static synchronized SessionManager getInstance() {
-        if (instance == null) {
-            instance = new SessionManager();
-        }
-        return instance;
+    public static SessionManager getInstance() {
+        return INSTANCE;
     }
 
-    public synchronized void setOnSessionExpiredCallback(Runnable callback) {
-        this.onSessionExpiredCallback = callback;
-    }
-
-    public synchronized void iniciarSessao(String token, String utilizadorNome, String perfil) {
+    public void iniciarSessao(String token, String utilizadorNome, String perfil) {
         this.token = token;
         this.utilizadorNome = utilizadorNome;
-        this.perfil = perfil;
-        this.sessaoExpirada = false;
-        renovarInatividade();
-    }
-
-    public synchronized void renovarInatividade() {
-        if (!isAutenticado()) {
-            return;
-        }
-        cancelarTimer();
-        inactivityTimer = new Timer("session-inactivity-timer", true);
-        inactivityTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                expirarSessao();
-            }
-        }, INACTIVITY_TIMEOUT_MS);
+        this.perfil = perfil != null ? perfil.trim().toUpperCase() : "CLINICO";
+        this.ultimaAtividade = Instant.now();
     }
 
     public void expirarSessao() {
-        Runnable cb;
-        synchronized (this) {
-            limparDadosSessao(true);
-            cb = this.onSessionExpiredCallback;
-        }
-        if (cb != null) {
-            cb.run();
-        }
-    }
-
-    public synchronized void terminarSessao() {
-        limparDadosSessao(false);
-    }
-
-    private void limparDadosSessao(boolean expirada) {
-        cancelarTimer();
         this.token = null;
         this.utilizadorNome = null;
         this.perfil = null;
-        this.sessaoExpirada = expirada;
+        this.ultimaAtividade = null;
     }
 
-    private void cancelarTimer() {
-        if (inactivityTimer != null) {
-            inactivityTimer.cancel();
-            inactivityTimer = null;
+    public void renovarInatividade() {
+        if (this.token != null && !this.token.isBlank()) {
+            this.ultimaAtividade = Instant.now();
         }
     }
 
-    public synchronized boolean isAutenticado() {
-        return token != null && !token.isBlank();
+    public boolean isAutenticado() {
+        if (token == null || token.isBlank()) {
+            return false;
+        }
+        if (ultimaAtividade != null && Duration.between(ultimaAtividade, Instant.now()).compareTo(TIMEOUT_INATIVIDADE) > 0) {
+            expirarSessao();
+            return false;
+        }
+        return true;
     }
 
-    public synchronized String getToken() {
+    public boolean temPerfil(String perfilEsperado) {
+        if (!isAutenticado() || perfilEsperado == null) {
+            return false;
+        }
+        return perfilEsperado.equalsIgnoreCase(this.perfil);
+    }
+
+    public String getToken() {
         return token;
     }
 
-    public synchronized String getUtilizadorNome() {
+    public String getUtilizadorNome() {
         return utilizadorNome;
     }
 
-    public synchronized String getPerfil() {
+    public String getPerfil() {
         return perfil;
-    }
-
-    public synchronized boolean isSessaoExpirada() {
-        return sessaoExpirada;
-    }
-
-    public synchronized void limparAvisoSessaoExpirada() {
-        this.sessaoExpirada = false;
-    }
-
-    public synchronized boolean temPerfil(String perfilEsperado) {
-        return perfil != null && perfilEsperado != null
-                && Objects.equals(perfil.toUpperCase(), perfilEsperado.toUpperCase());
     }
 }
