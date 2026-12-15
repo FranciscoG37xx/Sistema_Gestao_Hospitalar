@@ -47,14 +47,16 @@ public class VagaService {
             LocalDate sameDayOfWeek = localDate.plusDays(i*7);
             // To start at the same time in the beginning of every week
             LocalDateTime startSlot = sameDayOfWeek.atTime(horario.getHoraInicio());
+            LocalDateTime endSlot = startSlot.plusMinutes(horario.getDuracaoConsulta());
             LocalDateTime endShift = sameDayOfWeek.atTime(horario.getHoraFim());
 
 
             while (!startSlot.plusMinutes(horario.getDuracaoConsulta()).isAfter(endShift)) {
-                boolean isDuplicated = repo.existsByMedicoIdAndInicio(horario.getMedico().getId(), startSlot);
+                boolean isDuplicated = repo.existsByMedicoIdAndFimAfterAndInicioBefore(horario.getMedico().getId(), startSlot, endSlot);
 
                 Vaga vaga = new Vaga(null, startSlot, startSlot.plusMinutes(horario.getDuracaoConsulta()), EstadoVaga.LIVRE, horario);
                 startSlot = startSlot.plus(horario.getDuracaoConsulta(), ChronoUnit.MINUTES);
+                endSlot = endSlot.plus(horario.getDuracaoConsulta(), ChronoUnit.MINUTES);
 
                 if(!isDuplicated) {
 
