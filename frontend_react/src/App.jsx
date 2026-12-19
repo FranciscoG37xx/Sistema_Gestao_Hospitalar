@@ -5,14 +5,16 @@ import viteLogo from "./assets/vite.svg";
 import LoginPage from "./pages/LoginPage";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
+import DashboardPage from "./pages/DashboardPage";
+import CreateAppointmentPage from "./pages/CreateAppointmentPage";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/schedule" element={<CreateAppointmentPage />} />
       </Routes>
     </BrowserRouter>
   );
