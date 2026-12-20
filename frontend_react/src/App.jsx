@@ -32,6 +32,14 @@ function App() {
           }
         />
         <Route
+          path="/schedule/:appointmentId"
+          element={
+            <PatientsOnly>
+              <CreateAppointmentPage />
+            </PatientsOnly>
+          }
+        />
+        <Route
           path="/appointments"
           element={
             <PatientsOnly>

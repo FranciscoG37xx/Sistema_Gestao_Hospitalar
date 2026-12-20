@@ -23,10 +23,9 @@ function DashboardPage() {
             new Date(appointment.horarioConsulta) >= now &&
             appointment.estado === "AGENDADA",
         )
-        .sort((a, b) => {
-          (new Date(a.horarioConsulta) - new Date(b.horarioConsulta),
-            console.log(a, b));
-        })
+        .sort(
+          (a, b) => new Date(a.horarioConsulta) - new Date(b.horarioConsulta),
+        )
         .slice(0, 1);
 
       setAppointments(filtered);

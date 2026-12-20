@@ -2,8 +2,11 @@ import React, { useState, useEffect } from "react";
 import { getSpecialties } from "../services/specialtiesService";
 import { getDoctors } from "../services/doctorsService";
 import { getSlots } from "../services/slotsService";
-import { createAppointment } from "../services/appointmentsService";
-import { Navigate, useNavigate } from "react-router-dom";
+import {
+  createAppointment,
+  rescheduleAppointment,
+} from "../services/appointmentsService";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 function CreateAppointmentPage() {
   const [specialties, setSpecialties] = useState([]);
@@ -19,6 +22,8 @@ function CreateAppointmentPage() {
   const navigate = useNavigate();
 
   const [error, setError] = useState("");
+
+  const { appointmentId } = useParams();
 
   const user = JSON.parse(localStorage.getItem("login"));
 
@@ -40,7 +45,11 @@ function CreateAppointmentPage() {
     e.preventDefault();
     setError("");
     try {
-      await createAppointment(selectedSlots.id, user.id);
+      if (appointmentId) {
+        await rescheduleAppointment(appointmentId, selectedSlots.id);
+      } else {
+        await createAppointment(selectedSlots.id, user.id);
+      }
       navigate("/appointments");
     } catch (err) {
       setError(err.response?.data?.message ?? "Sem ligação ao servidor");
@@ -109,7 +118,10 @@ function CreateAppointmentPage() {
               className={selectedSlots?.id === slot.id ? "active" : ""}
               onClick={() => setSelectedSlots(slot)}
             >
-              {slot.inicio}
+              {new Date(slot.inicio).toLocaleTimeString("pt-PT", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             </button>
           ))}
         </div>
