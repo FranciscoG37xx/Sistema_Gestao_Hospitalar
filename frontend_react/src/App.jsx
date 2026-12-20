@@ -8,15 +8,37 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import DashboardPage from "./pages/DashboardPage";
 import CreateAppointmentPage from "./pages/CreateAppointmentPage";
 import AppointmentsPage from "./pages/AppointmentsPage";
+import PatientsOnly from "./components/PatientsOnly";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/schedule" element={<CreateAppointmentPage />} />
-        <Route path="/appointments" element={<AppointmentsPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            <PatientsOnly>
+              <DashboardPage />
+            </PatientsOnly>
+          }
+        />
+        <Route
+          path="/schedule"
+          element={
+            <PatientsOnly>
+              <CreateAppointmentPage />
+            </PatientsOnly>
+          }
+        />
+        <Route
+          path="/appointments"
+          element={
+            <PatientsOnly>
+              <AppointmentsPage />
+            </PatientsOnly>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

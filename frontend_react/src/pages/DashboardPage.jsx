@@ -13,12 +13,26 @@ function DashboardPage() {
   };
 
   useEffect(() => {
-    user && getAppointments(user.id).then((data) => setAppointments(data));
-  }, []);
+    const getClosest = async () => {
+      const res = await getAppointments(user.id);
+      const now = new Date();
 
-  if (!user) {
-    return <Navigate to="/" />;
-  }
+      const filtered = res
+        .filter(
+          (appointment) =>
+            new Date(appointment.horarioConsulta) >= now &&
+            appointment.estado === "AGENDADA",
+        )
+        .sort((a, b) => {
+          (new Date(a.horarioConsulta) - new Date(b.horarioConsulta),
+            console.log(a, b));
+        })
+        .slice(0, 1);
+
+      setAppointments(filtered);
+    };
+    getClosest();
+  }, []);
 
   if (user?.perfil !== "PACIENTE") {
     return (
@@ -34,7 +48,7 @@ function DashboardPage() {
 
   return (
     <div>
-      {user && <div>Olá, {user?.nome}</div>}
+      <div>Olá, {user?.nome}</div>
       {appointments.length === 0 && <p>Sem consultas marcadas</p>}
       {appointments.map((appointment) => (
         <p key={appointment.id}>
