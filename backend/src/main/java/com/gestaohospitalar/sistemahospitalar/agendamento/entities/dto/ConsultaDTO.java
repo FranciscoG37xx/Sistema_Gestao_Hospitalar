@@ -1,10 +1,7 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.entities.dto;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
-import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
-import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
-import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

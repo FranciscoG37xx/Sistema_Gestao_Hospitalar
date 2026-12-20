@@ -32,6 +32,7 @@ public class HorarioTrabalho implements Serializable {
     @OneToMany(mappedBy = "horarioTrabalho")
     private Set<Vaga> vaga = new HashSet<>();
 
+    @SuppressWarnings("unused")
     private HorarioTrabalho() {}
 
     public HorarioTrabalho(Long id, DayOfWeek diaSemana, LocalTime horaInicio, LocalTime horaFim, int duracaoConsulta, boolean ativo, Medico medico) {

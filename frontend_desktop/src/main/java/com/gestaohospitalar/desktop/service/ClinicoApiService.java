@@ -13,7 +13,7 @@ import java.util.List;
 public class ClinicoApiService {
 
     private static final String BASE_URL = System.getProperty("api.base.url", "http://localhost:8080");
-    private static final boolean USE_MOCK = true; // Muda para false quando quiseres usar a API real
+    private static final boolean USE_MOCK = false; // Muda para false quando for para usar a API real
 
     private final HttpClient httpClient;
 

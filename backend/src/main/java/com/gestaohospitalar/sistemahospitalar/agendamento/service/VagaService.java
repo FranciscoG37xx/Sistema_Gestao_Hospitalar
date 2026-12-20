@@ -1,15 +1,12 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.service;
 
-import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
-import com.gestaohospitalar.sistemahospitalar.agendamento.repository.HorarioTrabalhoRepository;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
