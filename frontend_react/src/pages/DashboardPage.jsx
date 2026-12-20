@@ -55,6 +55,7 @@ function DashboardPage() {
         </p>
       ))}
       <Link to="/schedule">Agendar consulta</Link>
+      <Link to="/appointments">As minhas consulta</Link>
       <div>
         <button onClick={handleLogout}>Terminar sessão</button>
       </div>

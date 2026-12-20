@@ -4,7 +4,7 @@ import {
   getAppointments,
   rescheduleAppointment,
 } from "../services/appointmentsService";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 function AppointmentsPage() {
   const [appointments, setAppointments] = useState([]);
@@ -34,8 +34,11 @@ function AppointmentsPage() {
   return (
     <div>
       <div>AppointmentsPage</div>
+      <Link to="/dashboard">Início</Link>
+
       <div>Olá, {user?.nome}</div>
       {appointments.length === 0 && <p>Sem consultas marcadas</p>}
+      {error && <p>{error}</p>}
       {appointments.map((appointment) => (
         <div key={appointment.id}>
           <p>
@@ -57,7 +60,6 @@ function AppointmentsPage() {
                 <button onClick={() => handleCancelAppointment(appointment.id)}>
                   Cancelar
                 </button>
-                {error && <p>{error}</p>}
               </div>
             ))}
         </div>
