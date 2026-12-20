@@ -8,6 +8,7 @@ import DashboardPage from "./pages/DashboardPage";
 import CreateAppointmentPage from "./pages/CreateAppointmentPage";
 import AppointmentsPage from "./pages/AppointmentsPage";
 import PatientsOnly from "./components/PatientsOnly";
+import PatientLayout from "./components/PatientLayout";
 
 function App() {
   return (
@@ -15,37 +16,48 @@ function App() {
       <Routes>
         <Route path="/" element={<LoginPage />} />
         <Route
-          path="/dashboard"
           element={
             <PatientsOnly>
-              <DashboardPage />
+              <PatientLayout />
             </PatientsOnly>
           }
-        />
-        <Route
-          path="/schedule"
-          element={
-            <PatientsOnly>
-              <CreateAppointmentPage />
-            </PatientsOnly>
-          }
-        />
-        <Route
-          path="/schedule/:appointmentId"
-          element={
-            <PatientsOnly>
-              <CreateAppointmentPage />
-            </PatientsOnly>
-          }
-        />
-        <Route
-          path="/appointments"
-          element={
-            <PatientsOnly>
-              <AppointmentsPage />
-            </PatientsOnly>
-          }
-        />
+        >
+          <Route
+            path="/dashboard"
+            element={
+              <PatientsOnly>
+                <DashboardPage />
+              </PatientsOnly>
+            }
+          />
+
+          <Route
+            path="/schedule"
+            element={
+              <PatientsOnly>
+                <CreateAppointmentPage />
+              </PatientsOnly>
+            }
+          />
+
+          <Route
+            path="/schedule/:appointmentId"
+            element={
+              <PatientsOnly>
+                <CreateAppointmentPage />
+              </PatientsOnly>
+            }
+          />
+
+          <Route
+            path="/appointments"
+            element={
+              <PatientsOnly>
+                <AppointmentsPage />
+              </PatientsOnly>
+            }
+          />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

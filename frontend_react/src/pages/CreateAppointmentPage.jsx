@@ -86,7 +86,7 @@ function CreateAppointmentPage() {
 
   return (
     <div>
-      <div className="min-h-screen bg-gray-50 p-8">
+      <div className="bg-gray-50 p-8">
         <Link to="/dashboard">Início</Link>
         <h1 className="text-3xl font-bold text-teal-700">Agendar</h1>
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
