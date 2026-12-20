@@ -13,6 +13,7 @@ public class HorarioTrabalhoDTO implements Serializable {
     private DayOfWeek diaSemana;
     private LocalTime horaInicio;
     private LocalTime horaFim;
+    private int duracaoConsulta;
 
     public HorarioTrabalhoDTO() {}
 
@@ -21,6 +22,7 @@ public class HorarioTrabalhoDTO implements Serializable {
         this.diaSemana = obj.getDiaSemana();
         this.horaInicio = obj.getHoraInicio();
         this.horaFim = obj.getHoraFim();
+        this.duracaoConsulta = obj.getDuracaoConsulta();
     }
 
     public Long getId() {
@@ -53,5 +55,13 @@ public class HorarioTrabalhoDTO implements Serializable {
 
     public void setHoraFim(LocalTime horaFim) {
         this.horaFim = horaFim;
+    }
+
+    public int getDuracaoConsulta() {
+        return duracaoConsulta;
+    }
+
+    public void setDuracaoConsulta(int duracaoConsulta) {
+        this.duracaoConsulta = duracaoConsulta;
     }
 }

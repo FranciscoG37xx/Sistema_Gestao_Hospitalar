@@ -1,13 +1,17 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 public class Consulta implements Serializable {
@@ -21,7 +25,8 @@ public class Consulta implements Serializable {
     private LocalDateTime criadaEm;
     private boolean lembreteEnviado;
 
-    @OneToOne(mappedBy = "consulta")
+    @ManyToOne
+    @JoinColumn(name = "vaga_id")
     private Vaga vaga;
 
     @ManyToOne
@@ -31,6 +36,12 @@ public class Consulta implements Serializable {
     @ManyToOne
     @JoinColumn(name = "paciente_id")
     private Paciente paciente;
+
+    @OneToMany(mappedBy = "consulta")
+    private Set<NotaClinica> notaClinica = new HashSet<>();
+
+    @OneToMany(mappedBy = "consulta")
+    private Set<Prescricao> prescricao = new HashSet<>();
 
     public Consulta() {
     }
@@ -99,6 +110,14 @@ public class Consulta implements Serializable {
 
     public void setPaciente(Paciente paciente) {
         this.paciente = paciente;
+    }
+
+    public Set<NotaClinica> getNotaClinica() {
+        return notaClinica;
+    }
+
+    public Set<Prescricao> getPrescricao() {
+        return prescricao;
     }
 
     @Override

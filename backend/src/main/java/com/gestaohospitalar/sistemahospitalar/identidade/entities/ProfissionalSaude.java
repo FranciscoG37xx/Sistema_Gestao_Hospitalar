@@ -1,12 +1,21 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.AtribuicaoClinica;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 abstract public class ProfissionalSaude extends Utilizador {
 
     private String numeroCedula;
+
+    @OneToMany(mappedBy = "profissionalSaude")
+    private Set<AtribuicaoClinica> atribuicaoClinica = new HashSet<>();
 
     public ProfissionalSaude() {}
 
@@ -17,6 +26,10 @@ abstract public class ProfissionalSaude extends Utilizador {
 
     public String getNumeroCelula() {
         return numeroCedula;
+    }
+
+    public Set<AtribuicaoClinica> getAtribuicaoClinica() {
+        return atribuicaoClinica;
     }
 
     public void setNumeroCelula(String numeroCelula) {

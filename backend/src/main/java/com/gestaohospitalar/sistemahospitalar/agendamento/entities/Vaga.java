@@ -30,9 +30,8 @@ public class Vaga implements Serializable {
     @JoinColumn(name = "horario_trabalho_id")
     private HorarioTrabalho horarioTrabalho;
 
-    @OneToOne
-    @JoinColumn(name = "consulta_id")
-    private Consulta consulta;
+    @OneToMany(mappedBy = "vaga")
+    private Set<Consulta> consulta = new HashSet<>();
 
     public Vaga() {
     }
@@ -98,12 +97,8 @@ public class Vaga implements Serializable {
         this.medico = medico;
     }
 
-    public Consulta getConsulta() {
+    public Set<Consulta> getConsulta() {
         return consulta;
-    }
-
-    public void setConsulta(Consulta consulta) {
-        this.consulta = consulta;
     }
 
     @Override

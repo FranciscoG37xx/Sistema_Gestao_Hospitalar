@@ -41,12 +41,62 @@ public class ConsultaService {
         Consulta consulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, vaga, vaga.getMedico(), paciente);
 
         vaga.setEstado(EstadoVaga.OCUPADA);
-        vaga.setConsulta(consulta);
 
         repo.save(consulta);
 
         return consulta;
 
+    }
+
+    public Consulta cancelSchedule(Long consultaId) {
+
+        Consulta consulta = findById(consultaId);
+
+        Vaga vaga =  consulta.getVaga();
+
+        if(consulta.getEstado() != EstadoConsulta.AGENDADA)
+        {
+            throw new IllegalStateException("Appointment has already taken place or is already not booked!");
+        }
+
+        consulta.setEstado(EstadoConsulta.CANCELADA);
+        vaga.setEstado(EstadoVaga.LIVRE);
+
+        repo.save(consulta);
+
+        return consulta;
+    }
+
+    public Consulta updateSchedule(Long consultaId, Long vagaId) {
+
+        Consulta consulta = findById(consultaId);
+
+        Vaga vaga = consulta.getVaga();
+
+        if(consulta.getEstado() != EstadoConsulta.AGENDADA)
+        {
+            throw new IllegalStateException("Appointment has already taken place or is already not booked!");
+        }
+
+        Vaga newVaga = vagaService.findById(vagaId);
+        Paciente paciente = consulta.getPaciente();
+
+        if(newVaga.getEstado() != EstadoVaga.LIVRE) {
+            throw new IllegalStateException("Slot already booked!");
+        }
+
+        consulta.setEstado(EstadoConsulta.CANCELADA);
+        vaga.setEstado(EstadoVaga.LIVRE);
+
+        repo.save(consulta);
+
+        Consulta newConsulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, newVaga, newVaga.getMedico(), paciente);
+
+        newVaga.setEstado(EstadoVaga.OCUPADA);
+
+        repo.save(newConsulta);
+
+        return newConsulta;
     }
 
 }

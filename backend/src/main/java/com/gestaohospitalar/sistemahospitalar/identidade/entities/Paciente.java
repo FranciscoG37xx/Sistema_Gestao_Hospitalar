@@ -1,10 +1,9 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
+import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -23,15 +22,21 @@ public class Paciente extends Utilizador {
     @OneToMany(mappedBy = "paciente")
     private Set<Consulta> consultas = new HashSet<>();
 
+    @OneToOne
+    @JoinColumn(name = "processoClinico_id")
+    private ProcessoClinico processoClinico;
+
     public Paciente() {}
 
-    public Paciente(Long id, String nome, String email, String passwordHash, boolean ativo, String numeroUtente, LocalDate dataNascimento, String nif, Morada morada) {
+    public Paciente(Long id, String nome, String email, String passwordHash, boolean ativo, String numeroUtente, LocalDate dataNascimento, String nif, Morada morada, ProcessoClinico processoClinico) {
         super(id, nome, email, passwordHash, ativo, Perfil.PACIENTE);
         this.numeroUtente = numeroUtente;
         this.dataNascimento = dataNascimento;
         this.nif = nif;
         this.morada = morada;
+        this.processoClinico = processoClinico;
     }
+
 
     public String getNumeroUtente() {
         return numeroUtente;
@@ -67,6 +72,14 @@ public class Paciente extends Utilizador {
 
     public Set<Consulta> getConsultas() {
         return consultas;
+    }
+
+    public ProcessoClinico getProcessoClinico() {
+        return processoClinico;
+    }
+
+    public void setProcessoClinico(ProcessoClinico processoClinico) {
+        this.processoClinico = processoClinico;
     }
 }
 
