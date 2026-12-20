@@ -7,6 +7,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import DashboardPage from "./pages/DashboardPage";
 import CreateAppointmentPage from "./pages/CreateAppointmentPage";
+import AppointmentsPage from "./pages/AppointmentsPage";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/schedule" element={<CreateAppointmentPage />} />
+        <Route path="/appointments" element={<AppointmentsPage />} />
       </Routes>
     </BrowserRouter>
   );

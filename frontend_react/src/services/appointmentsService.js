@@ -7,3 +7,11 @@ export async function getAppointments(userId) {
 
   return res.data;
 }
+
+export async function createAppointment(slotId, userId) {
+  const res = await axios.post(
+    `http://localhost:8080/schedule/${slotId}/${userId}`,
+  );
+
+  return res.data;
+}
