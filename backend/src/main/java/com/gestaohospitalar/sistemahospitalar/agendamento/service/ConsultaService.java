@@ -12,7 +12,11 @@ import com.gestaohospitalar.sistemahospitalar.exceptions.services.ConsultaNaoAlt
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.ResourceNotFoundException;
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.VagaIndisponivelException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Utilizador;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
+import com.gestaohospitalar.sistemahospitalar.notificacoes.entities.enums.Prioridade;
+import com.gestaohospitalar.sistemahospitalar.notificacoes.entities.enums.TipoNotificacao;
+import com.gestaohospitalar.sistemahospitalar.notificacoes.service.NotificacaoService;
 import jakarta.persistence.OptimisticLockException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -20,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 
@@ -37,6 +42,8 @@ public class ConsultaService {
 
     @Autowired
     private PedidoListaEsperaRepository repoEspera;
+    @Autowired
+    private NotificacaoService serviceNoti;
 
     public Consulta findById(Long id) {
         return repo.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
@@ -131,6 +138,9 @@ public class ConsultaService {
                 Consulta novaConsulta = schedule(vaga.getId() , pedido.getPaciente().getId());
                 pedido.atender(novaConsulta);
                 repoEspera.save(pedido);
+                DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
+                String mensagem = "Foi-lhe atribuída uma consulta com " + vaga.getMedico().getNome() + " no dia " + vaga.getInicio().format(formato) + ".";
+                serviceNoti.notificar(pedido.getPaciente(), TipoNotificacao.VAGA_ATRIBUIDA , Prioridade.ALTA , "Vaga Atribuida" , mensagem );
                 return ;
             }
         }
