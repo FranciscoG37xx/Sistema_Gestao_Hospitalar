@@ -9,7 +9,7 @@ import {
 
 function Sidebar() {
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-lg px-4 py-2 ${
+    `flex items-center gap-3 whitespace-nowrap text-sm rounded-lg px-4 py-2 ${
       isActive ? "bg-teal-50 font-bold text-teal-700" : "text-gray-600"
     }`;
 
@@ -34,15 +34,15 @@ function Sidebar() {
             </div>
           </div>
           <NavLink to="/dashboard" className={linkClass}>
-            <House size={20} />
+            <House size={20} className="shrink-0" />
             Início
           </NavLink>
           <NavLink to="/schedule" className={linkClass}>
-            <CalendarPlus2 size={20} />
+            <CalendarPlus2 size={20} className="shrink-0" />
             Marcar consulta
           </NavLink>
           <NavLink to="/appointments" className={linkClass}>
-            <Calendar size={20} />
+            <Calendar size={20} className="shrink-0" />
             As minhas consultas
           </NavLink>
         </div>

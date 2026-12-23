@@ -8,9 +8,9 @@ export async function getAppointments(userId) {
   return res.data;
 }
 
-export async function createAppointment(slotId, userId) {
+export async function createAppointment(slotId, userId, specialtyId) {
   const res = await axios.post(
-    `http://localhost:8080/schedule/${slotId}/${userId}`,
+    `http://localhost:8080/schedule/${slotId}/${userId}/${specialtyId}`,
   );
 
   return res.data;

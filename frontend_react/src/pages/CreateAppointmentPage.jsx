@@ -50,7 +50,7 @@ function CreateAppointmentPage() {
       if (appointmentId) {
         await rescheduleAppointment(appointmentId, selectedSlots.id);
       } else {
-        await createAppointment(selectedSlots.id, user.id);
+        await createAppointment(selectedSlots.id, user.id, selectedSpecialtyId);
       }
       navigate("/appointments");
     } catch (err) {
@@ -78,11 +78,12 @@ function CreateAppointmentPage() {
     setSelectedSlots(null);
   };
 
-  console.log(slots);
-  console.log(selectedSlots);
-  console.log("ESP" + selectedSpecialties);
-
   const selectedDoctor = doctors.find((d) => d.id === Number(selectedDoctors));
+  const selectedSpecialtyId = specialties.find(
+    (s) => s.nome === selectedSpecialties,
+  )?.id;
+
+  console.log(selectedSpecialtyId);
 
   return (
     <div>
@@ -211,12 +212,12 @@ function CreateAppointmentPage() {
                     )}
                   </div>
                 </div>
+                <hr className="h-px my-4 bg-gray-300 border-0" />
+                <div className="bg-blue-100 p-4 rounded-lg text-blue-600 text-sm font-medium">
+                  Receberá um email de confirmação e um lembrete 24 horas antes.
+                </div>
               </div>
             )}
-            <hr className="h-px my-4 bg-gray-300 border-0" />
-            <div className="bg-blue-100 p-4 rounded-lg text-blue-600 text-sm font-medium">
-              Receberá um email de confirmação e um lembrete 24 horas antes.
-            </div>
             <button
               disabled={!selectedSlots}
               onClick={handleAppointment}

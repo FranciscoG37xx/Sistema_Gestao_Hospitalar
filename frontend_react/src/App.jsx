@@ -9,12 +9,20 @@ import CreateAppointmentPage from "./pages/CreateAppointmentPage";
 import AppointmentsPage from "./pages/AppointmentsPage";
 import PatientsOnly from "./components/PatientsOnly";
 import PatientLayout from "./components/PatientLayout";
+import AlreadyLogged from "./components/AlreadyLogged";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <AlreadyLogged>
+              <LoginPage />
+            </AlreadyLogged>
+          }
+        />
         <Route
           element={
             <PatientsOnly>
