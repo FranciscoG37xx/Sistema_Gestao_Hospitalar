@@ -27,7 +27,9 @@ public class ConsultaDTO implements Serializable {
         this.estado = obj.getEstado();
         this.medico = obj.getMedico().getNome();
         this.horarioConsulta = obj.getVaga().getInicio();
-        this.especialidade = obj.getEspecialidade().getNome();
+        if (obj.getEspecialidade() != null) {
+            this.especialidade = obj.getEspecialidade().getNome();
+        }
     }
 
     public Long getId() {
