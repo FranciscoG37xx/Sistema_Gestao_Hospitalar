@@ -4,10 +4,12 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 public class ConsultaDTO implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -16,6 +18,7 @@ public class ConsultaDTO implements Serializable {
     private EstadoConsulta estado;
     private String medico;
     private LocalDateTime horarioConsulta;
+    private String especialidade;
 
     public ConsultaDTO() {}
 
@@ -24,6 +27,7 @@ public class ConsultaDTO implements Serializable {
         this.estado = obj.getEstado();
         this.medico = obj.getMedico().getNome();
         this.horarioConsulta = obj.getVaga().getInicio();
+        this.especialidade = obj.getEspecialidade().getNome();
     }
 
     public Long getId() {
@@ -59,5 +63,11 @@ public class ConsultaDTO implements Serializable {
         this.horarioConsulta = horarioConsulta;
     }
 
+    public String getEspecialidade() {
+        return especialidade;
+    }
 
+    public void setEspecialidade(String especialidade) {
+        this.especialidade = especialidade;
+    }
 }

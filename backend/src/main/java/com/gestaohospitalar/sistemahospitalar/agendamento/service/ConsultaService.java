@@ -5,7 +5,9 @@ import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.ConsultaRepository;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.identidade.service.EspecialidadeService;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.PacienteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,20 +27,24 @@ public class ConsultaService {
     @Autowired
     private PacienteService pacienteService;
 
+    @Autowired
+    private EspecialidadeService especialidadeService;
+
     public Consulta findById(Long id) {
         Optional<Consulta> obj = repo.findById(id);
         return obj.get();
     }
 
-    public Consulta schedule(Long vagaId, Long pacienteId) {
+    public Consulta schedule(Long vagaId, Long pacienteId, Long especialidadeId) {
         Vaga vaga = vagaService.findById(vagaId);
         Paciente paciente = pacienteService.findById(pacienteId);
+        Especialidade especialidade = especialidadeService.findById(especialidadeId);
 
         if(vaga.getEstado() != EstadoVaga.LIVRE) {
             throw new IllegalStateException("Slot already booked!");
         }
 
-        Consulta consulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, vaga, vaga.getMedico(), paciente);
+        Consulta consulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, vaga, vaga.getMedico(), paciente, especialidade);
 
         vaga.setEstado(EstadoVaga.OCUPADA);
 
@@ -73,6 +79,8 @@ public class ConsultaService {
 
         Vaga vaga = consulta.getVaga();
 
+        Especialidade especialidade = consulta.getEspecialidade();
+
         if(consulta.getEstado() != EstadoConsulta.AGENDADA)
         {
             throw new IllegalStateException("Appointment has already taken place or is already not booked!");
@@ -90,7 +98,7 @@ public class ConsultaService {
 
         repo.save(consulta);
 
-        Consulta newConsulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, newVaga, newVaga.getMedico(), paciente);
+        Consulta newConsulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, newVaga, newVaga.getMedico(), paciente, especialidade);
 
         newVaga.setEstado(EstadoVaga.OCUPADA);
 

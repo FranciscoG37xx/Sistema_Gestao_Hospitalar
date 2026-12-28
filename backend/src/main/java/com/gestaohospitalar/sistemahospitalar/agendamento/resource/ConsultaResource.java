@@ -25,9 +25,9 @@ public class ConsultaResource {
     @Autowired
     private ConsultaService service;
 
-    @PostMapping(value = "/{vagaId}/{pacienteId}")
-    public ResponseEntity<ConsultaDTO> schedule(@PathVariable Long vagaId, @PathVariable Long pacienteId) {
-        Consulta obj = service.schedule(vagaId, pacienteId);
+    @PostMapping(value = "/{vagaId}/{pacienteId}/{especialidadeId}")
+    public ResponseEntity<ConsultaDTO> schedule(@PathVariable Long vagaId, @PathVariable Long pacienteId, @PathVariable Long especialidadeId) {
+        Consulta obj = service.schedule(vagaId, pacienteId, especialidadeId);
         return ResponseEntity.ok().body(new ConsultaDTO(obj));
     }
 

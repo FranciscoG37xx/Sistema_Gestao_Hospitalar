@@ -2,6 +2,7 @@ package com.gestaohospitalar.sistemahospitalar.agendamento.entities;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoConsulta;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.Especialidade;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
@@ -43,10 +44,14 @@ public class Consulta implements Serializable {
     @OneToMany(mappedBy = "consulta")
     private Set<Prescricao> prescricao = new HashSet<>();
 
+    @ManyToOne
+    @JoinColumn(name = "especialidade_id")
+    private Especialidade especialidade;
+
     public Consulta() {
     }
 
-    public Consulta(Long id, EstadoConsulta estado, LocalDateTime criadaEm, boolean lembreteEnviado, Vaga vaga, Medico medico, Paciente paciente) {
+    public Consulta(Long id, EstadoConsulta estado, LocalDateTime criadaEm, boolean lembreteEnviado, Vaga vaga, Medico medico, Paciente paciente, Especialidade especialidade) {
         this.id = id;
         this.estado = estado;
         this.criadaEm = criadaEm;
@@ -54,6 +59,7 @@ public class Consulta implements Serializable {
         this.vaga = vaga;
         this.medico = medico;
         this.paciente = paciente;
+        this.especialidade = especialidade;
     }
 
     public Long getId() {
@@ -118,6 +124,14 @@ public class Consulta implements Serializable {
 
     public Set<Prescricao> getPrescricao() {
         return prescricao;
+    }
+
+    public Especialidade getEspecialidade() {
+        return especialidade;
+    }
+
+    public void setEspecialidade(Especialidade especialidade) {
+        this.especialidade = especialidade;
     }
 
     @Override

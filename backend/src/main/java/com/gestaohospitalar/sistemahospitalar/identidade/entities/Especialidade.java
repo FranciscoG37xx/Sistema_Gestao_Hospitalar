@@ -1,12 +1,13 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
+import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 public class Especialidade implements Serializable {
@@ -16,6 +17,10 @@ public class Especialidade implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "especialidade")
+    private Set<Consulta> consulta = new HashSet<>();
 
     private Especialidade() {}
 
@@ -40,6 +45,10 @@ public class Especialidade implements Serializable {
         this.nome = nome;
     }
 
+    public Set<Consulta> getConsulta() {
+        return consulta;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -52,4 +61,5 @@ public class Especialidade implements Serializable {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
 }
