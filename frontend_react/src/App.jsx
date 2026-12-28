@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import DashboardPage from "./pages/DashboardPage";
 import CreateAppointmentPage from "./pages/CreateAppointmentPage";
 import AppointmentsPage from "./pages/AppointmentsPage";
+import PrescriptionsPage from "./pages/PrescriptionsPage";
 import PatientsOnly from "./components/PatientsOnly";
 import PatientLayout from "./components/PatientLayout";
 import AlreadyLogged from "./components/AlreadyLogged";
@@ -62,6 +63,15 @@ function App() {
             element={
               <PatientsOnly>
                 <AppointmentsPage />
+              </PatientsOnly>
+            }
+          />
+
+          <Route
+            path="/prescriptions"
+            element={
+              <PatientsOnly>
+                <PrescriptionsPage />
               </PatientsOnly>
             }
           />

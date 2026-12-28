@@ -4,6 +4,7 @@ import {
   HeartPulse,
   CalendarPlus2,
   Calendar,
+  Pill,
   LogOut,
 } from "lucide-react";
 
@@ -44,6 +45,10 @@ function Sidebar() {
           <NavLink to="/appointments" className={linkClass}>
             <Calendar size={20} className="shrink-0" />
             As minhas consultas
+          </NavLink>
+          <NavLink to="/prescriptions" className={linkClass}>
+            <Pill size={20} className="shrink-0" />
+            Prescrições
           </NavLink>
         </div>
       </div>
