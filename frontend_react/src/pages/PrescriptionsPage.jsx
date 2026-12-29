@@ -3,6 +3,7 @@ import { getPrescriptions } from "../services/prescriptionsService";
 import { format, differenceInCalendarDays } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Pill, Download, RefreshCw, ArrowRight } from "lucide-react";
+import { jsPDF } from "jspdf";
 
 function PrescriptionsPage() {
   const [prescriptions, setPrescriptions] = useState([]);
@@ -47,23 +48,46 @@ function PrescriptionsPage() {
   };
 
   const handleDownload = (list) => {
-    const text = list
-      .map((p) =>
-        p.linhaPrescricaoDTO
-          .map(
-            (line) =>
-              `${line.nomeMedicamento} ${line.dosagemMedicamento} - ${line.dose} mg, ${line.posologia} - Válida até ${p.validade}`,
-          )
-          .join("\n"),
-      )
-      .join("\n");
+    const doc = new jsPDF();
 
-    const url = URL.createObjectURL(new Blob([text]));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "prescricoes.txt";
-    link.click();
-    URL.revokeObjectURL(url);
+    list.forEach((p, index) => {
+      if (index > 0) doc.addPage();
+
+      doc.setFillColor(15, 118, 110);
+      doc.rect(0, 0, 210, 30, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(20);
+      doc.text("Smart Hospital", 20, 19);
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(16);
+      doc.text(`Prescrição nº ${p.id}`, 20, 48);
+
+      doc.setFontSize(12);
+      doc.text(`Paciente: ${user.nome}`, 20, 62);
+      doc.text(`Médico: ${p.medico ? `Dr. ${p.medico}` : "-"}`, 20, 70);
+      doc.text(
+        `Válida até: ${format(new Date(p.validade), "d 'de' MMMM 'de' yyyy", { locale: pt })}`,
+        20,
+        78,
+      );
+      doc.line(20, 86, 190, 86);
+
+      p.linhaPrescricaoDTO.forEach((line, i) => {
+        const y = 100 + i * 28;
+        doc.setFontSize(14);
+        doc.text(`${line.nomeMedicamento} ${line.dosagemMedicamento}`, 20, y);
+        doc.setFontSize(12);
+        doc.text(`Dose: ${line.dose} mg`, 20, y + 8);
+        doc.text(
+          `${line.posologia}, durante ${line.duracaoDias} dias`,
+          20,
+          y + 15,
+        );
+      });
+    });
+
+    doc.save("prescricoes.pdf");
   };
 
   const getEstado = (p) => {

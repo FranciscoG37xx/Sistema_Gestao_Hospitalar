@@ -5,6 +5,7 @@ import {
   CalendarPlus2,
   Calendar,
   Pill,
+  FileText,
   LogOut,
 } from "lucide-react";
 
@@ -49,6 +50,10 @@ function Sidebar() {
           <NavLink to="/prescriptions" className={linkClass}>
             <Pill size={20} className="shrink-0" />
             Prescrições
+          </NavLink>
+          <NavLink to="/history" className={linkClass}>
+            <FileText size={20} className="shrink-0" />
+            Histórico clínico
           </NavLink>
         </div>
       </div>
