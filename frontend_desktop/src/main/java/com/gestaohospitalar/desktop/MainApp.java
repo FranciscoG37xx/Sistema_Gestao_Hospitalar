@@ -39,14 +39,36 @@ public class MainApp extends Application {
         LoginController loginController = new LoginController(apiService, this::abrirVistaClinica);
         this.loginView = new LoginView(apiService, loginController, this::abrirVistaClinica);
 
-        Scene scene = new Scene(loginView.getRoot(), 1180, 720);
-        URL cssUrl = getClass().getResource("/css/styles.css");
-        if (cssUrl != null) {
-            scene.getStylesheets().add(cssUrl.toExternalForm());
-        }
+        Scene scene = new Scene(loginView.getRoot(), 1240, 760);
+        aplicarFolhasEstilo(scene);
 
         this.stage.setScene(scene);
         this.stage.show();
+    }
+
+    private void aplicarFolhasEstilo(Scene scene) {
+        if (scene == null) return;
+
+        String[] candidatos = {
+                "/css/styles.css",
+                "/css/app.css",
+                "/styles.css"
+        };
+
+        URL cssUrl = null;
+        for (String caminho : candidatos) {
+            cssUrl = getClass().getResource(caminho);
+            if (cssUrl != null) {
+                System.out.println("CSS carregado: " + caminho);
+                break;
+            }
+        }
+
+        if (cssUrl != null) {
+            scene.getStylesheets().setAll(cssUrl.toExternalForm());
+        } else {
+            System.err.println("AVISO: Nenhum ficheiro CSS encontrado em /css/styles.css, /css/app.css ou /styles.css");
+        }
     }
 
     private void tratarAvisoInatividade(long segundosRestantes) {
@@ -74,14 +96,18 @@ public class MainApp extends Application {
 
             if (stage.getScene() != null) {
                 stage.getScene().setRoot(mainShellView.getRoot());
+                aplicarFolhasEstilo(stage.getScene());
             }
 
-            if ("MEDICO".equalsIgnoreCase(perfil)) {
+            if ("MEDICO".equalsIgnoreCase(perfil) || "CLINICO".equalsIgnoreCase(perfil)) {
                 stage.setTitle("Sistema de Gestão Hospitalar — Médico");
                 mainShellView.navegarPara(MainShellView.Rota.AGENDA);
             } else if ("ENFERMEIRO".equalsIgnoreCase(perfil)) {
                 stage.setTitle("Sistema de Gestão Hospitalar — Enfermeiro");
                 mainShellView.navegarPara(MainShellView.Rota.ENFERMEIRO_PACIENTES);
+            } else if ("PACIENTE".equalsIgnoreCase(perfil)) {
+                stage.setTitle("Sistema de Gestão Hospitalar — Portal do Paciente");
+                mainShellView.navegarPara(MainShellView.Rota.PACIENTE_INICIO);
             } else {
                 stage.setTitle("Sistema de Gestão Hospitalar — Módulo Clínico");
                 mainShellView.navegarPara(MainShellView.Rota.AGENDA);
@@ -97,11 +123,13 @@ public class MainApp extends Application {
 
     private void abrirLogin() {
         Runnable acao = () -> {
+            avisoAberto.set(false);
             SessionManager.getInstance().expirarSessao();
             loginView.limparCampos();
             stage.setTitle("Sistema de Gestão Hospitalar — Login");
             if (stage.getScene() != null) {
                 stage.getScene().setRoot(loginView.getRoot());
+                aplicarFolhasEstilo(stage.getScene());
             }
         };
 

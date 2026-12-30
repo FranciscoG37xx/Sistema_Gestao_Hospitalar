@@ -16,6 +16,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class MainShellView {
@@ -29,15 +30,19 @@ public class MainShellView {
         HORARIO_TRABALHO,
         ENFERMEIRO_PACIENTES,
         ENFERMEIRO_LEITURA,
+        PACIENTE_INICIO,
+        PACIENTE_MARCAR,
         PACIENTE_CONSULTAS,
         PACIENTE_PRESCRICOES,
-        PACIENTE_PROCESSO
+        PACIENTE_PROCESSO,
+        PACIENTE_NOTIFICACOES,
+        PACIENTE_DADOS
     }
 
     private final BorderPane root = new BorderPane();
     private final Map<Rota, Button> navButtons = new HashMap<>();
     private final Label lblRenovacoesBadge = new Label("0");
-    private final Label lblTituloEcran = new Label("Agenda do dia");
+    private final Label lblNotificacoesBadge = new Label("3");
     private final ClinicoApiService apiService;
     private final Runnable onLogout;
 
@@ -61,30 +66,36 @@ public class MainShellView {
             }
         };
 
-        this.agendaPrescricaoView = new AgendaPrescricaoView(apiService, logoutLimpo);
+        this.agendaPrescricaoView = new AgendaPrescricaoView(
+                apiService,
+                logoutLimpo,
+                this::abrirNovaPrescricao,
+                () -> navegarPara(Rota.RENOVACOES)
+        );
         this.processoPacienteView = new ProcessoPacienteView(apiService, this::abrirNovaPrescricao);
         this.renovacoesView = new RenovacoesView(apiService);
         this.horarioTrabalhoView = new HorarioTrabalhoView(apiService);
         this.enfermeiroView = new EnfermeiroPacientesView(apiService);
         this.pacientePortalView = new PacientePortalView(apiService);
-        this.pacientePortalView.setOnSecaoAlterada(secao -> lblTituloEcran.setText(switch (secao) {
-            case INICIO -> "Início";
-            case MARCAR_CONSULTA -> "Marcar consulta";
-            case CONSULTAS -> "As minhas consultas";
-            case PRESCRICOES -> "As minhas prescrições";
-            case PROCESSO -> "Histórico clínico";
-            case NOTIFICACOES -> "Notificações";
-            case DADOS_PESSOAIS -> "Dados pessoais";
-        }));
-
-        lblTituloEcran.getStyleClass().add("page-title");
+        this.pacientePortalView.setOnSecaoAlterada(secao -> {
+            Rota r = switch (secao) {
+                case INICIO -> Rota.PACIENTE_INICIO;
+                case MARCAR_CONSULTA -> Rota.PACIENTE_MARCAR;
+                case CONSULTAS -> Rota.PACIENTE_CONSULTAS;
+                case PRESCRICOES -> Rota.PACIENTE_PRESCRICOES;
+                case PROCESSO -> Rota.PACIENTE_PROCESSO;
+                case NOTIFICACOES -> Rota.PACIENTE_NOTIFICACOES;
+                case DADOS_PESSOAIS -> Rota.PACIENTE_DADOS;
+            };
+            marcarNavAtivo(r);
+        });
 
         root.setTop(criarTopBar());
         root.setLeft(criarSidebar(logoutLimpo));
         root.setBottom(criarFooter());
 
         if (isPerfilPaciente()) {
-            navegarPara(Rota.PACIENTE_CONSULTAS);
+            navegarPara(Rota.PACIENTE_INICIO);
         } else if (isPerfilEnfermeiro()) {
             navegarPara(Rota.ENFERMEIRO_PACIENTES);
         } else {
@@ -103,33 +114,50 @@ public class MainShellView {
         SessionManager session = SessionManager.getInstance();
         String nome = session.getNome() != null ? session.getNome() : "Utilizador";
         Label avatar = new Label(iniciais(nome));
-        avatar.getStyleClass().add("badge-ok");
+        avatar.getStyleClass().add("avatar-circle");
 
-        VBox infoUser = new VBox(1, new Label(nome), new Label(formatarPerfilDisplay(safePerfil())));
+        Label lblNome = new Label(nome);
+        lblNome.setStyle("-fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        Label lblCargo = new Label(formatarPerfilDisplay(safePerfil()));
+        lblCargo.getStyleClass().add("page-subtitle");
+        VBox infoUser = new VBox(1, lblNome, lblCargo);
+
+        TextField pesquisa = new TextField();
+        pesquisa.setPromptText(isPerfilPaciente()
+                ? "Pesquisar consultas, médicos, prescrições..."
+                : "Pesquisar paciente, n.º de utente...");
+        pesquisa.setPrefWidth(360);
+        pesquisa.setOnAction(e -> {
+            String termo = pesquisa.getText();
+            if (isPerfilPaciente()) {
+                navegarPara(Rota.PACIENTE_CONSULTAS);
+            } else if (isPerfilEnfermeiro()) {
+                enfermeiroView.filtrar(termo);
+                navegarPara(Rota.ENFERMEIRO_PACIENTES);
+            } else {
+                agendaPrescricaoView.filtrarPorTexto(termo);
+                navegarPara(Rota.AGENDA);
+            }
+        });
+
+        Button btnSino = new Button("🔔");
+        btnSino.getStyleClass().add("figma-btn-outline");
+        btnSino.setOnAction(e -> {
+            if (isPerfilPaciente()) {
+                navegarPara(Rota.PACIENTE_NOTIFICACOES);
+            } else {
+                navegarPara(Rota.RENOVACOES);
+            }
+        });
+
+        lblNotificacoesBadge.getStyleClass().add("topbar-notif-badge");
+        StackPane sinoHost = new StackPane(btnSino, lblNotificacoesBadge);
+        StackPane.setAlignment(lblNotificacoesBadge, Pos.TOP_RIGHT);
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox bar = new HBox(12);
-        bar.getChildren().add(lblTituloEcran);
-
-        if (!isPerfilPaciente()) {
-            TextField pesquisa = new TextField();
-            pesquisa.setPromptText("Pesquisar paciente, n.º de utente...");
-            pesquisa.setPrefWidth(360);
-            pesquisa.setOnAction(e -> {
-                String termo = pesquisa.getText();
-                if (isPerfilEnfermeiro()) {
-                    enfermeiroView.filtrar(termo);
-                    navegarPara(Rota.ENFERMEIRO_PACIENTES);
-                } else {
-                    processoPacienteView.pesquisar(termo);
-                    navegarPara(Rota.PROCESSO_PACIENTE);
-                }
-            });
-            bar.getChildren().add(pesquisa);
-        }
-
-        bar.getChildren().addAll(spacer, avatar, infoUser);
+        HBox bar = new HBox(14, pesquisa, spacer, sinoHost, avatar, infoUser);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("topbar");
         return bar;
@@ -139,47 +167,57 @@ public class MainShellView {
         VBox side = new VBox(6);
         side.getStyleClass().add("sidebar");
 
+        Label brandIcon = new Label("♥");
+        brandIcon.getStyleClass().add("sidebar-brand-icon");
         Label brand = new Label("Smart Hospital");
-        brand.getStyleClass().add("page-title");
-        Label sub = new Label(isPerfilPaciente() ? "Portal do Utente • Desktop" : "Módulo Clínico • Desktop");
+        brand.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        Label sub = new Label(isPerfilPaciente() ? "Portal do Paciente" : "Módulo Clínico • Desktop");
         sub.getStyleClass().add("page-subtitle");
+        HBox brandTop = new HBox(10, brandIcon, new VBox(1, brand, sub));
+        brandTop.setAlignment(Pos.CENTER_LEFT);
 
-        side.getChildren().addAll(brand, sub, new Region());
+        Label menuLbl = new Label("MENU");
+        menuLbl.getStyleClass().add("section-label");
+        menuLbl.setStyle("-fx-padding: 16 0 4 6;");
+
+        side.getChildren().addAll(brandTop, menuLbl);
 
         if (isPerfilPaciente()) {
             side.getChildren().addAll(
-                    criarNavBtn(Rota.PACIENTE_CONSULTAS, "As minhas consultas"),
-                    criarNavBtn(Rota.PACIENTE_PRESCRICOES, "As minhas prescrições"),
-                    criarNavBtn(Rota.PACIENTE_PROCESSO, "O meu processo")
+                    criarNavBtn(Rota.PACIENTE_INICIO, "🏠  Início"),
+                    criarNavBtn(Rota.PACIENTE_MARCAR, "📅  Marcar consulta"),
+                    criarNavBtn(Rota.PACIENTE_CONSULTAS, "🕒  As minhas consultas"),
+                    criarNavBtn(Rota.PACIENTE_PRESCRICOES, "💊  Prescrições"),
+                    criarNavBtn(Rota.PACIENTE_PROCESSO, "📄  Histórico clínico"),
+                    criarNavBtn(Rota.PACIENTE_NOTIFICACOES, "🔔  Notificações"),
+                    criarNavBtn(Rota.PACIENTE_DADOS, "👤  Dados pessoais")
             );
         } else if (isPerfilEnfermeiro()) {
             side.getChildren().addAll(
-                    criarNavBtn(Rota.ENFERMEIRO_PACIENTES, "Os meus pacientes"),
-                    criarNavBtn(Rota.PESQUISA_PACIENTE, "Pesquisar paciente"),
-                    criarNavBtn(Rota.ENFERMEIRO_LEITURA, "Processo (só leitura)")
+                    criarNavBtn(Rota.ENFERMEIRO_PACIENTES, "👥  Os meus pacientes"),
+                    criarNavBtn(Rota.PESQUISA_PACIENTE, "🔍  Pesquisar paciente")
             );
         } else {
             HBox renovRow = new HBox(8);
-            Button btnRenov = criarNavBtn(Rota.RENOVACOES, "Renovações");
+            Button btnRenov = criarNavBtn(Rota.RENOVACOES, "📋  Renovações");
             HBox.setHgrow(btnRenov, Priority.ALWAYS);
-            lblRenovacoesBadge.getStyleClass().add("badge-warn");
+            lblRenovacoesBadge.getStyleClass().add("badge-ok");
             renovRow.getChildren().addAll(btnRenov, lblRenovacoesBadge);
             renovRow.setAlignment(Pos.CENTER_LEFT);
 
             side.getChildren().addAll(
-                    criarNavBtn(Rota.AGENDA, "Agenda do dia"),
-                    criarNavBtn(Rota.PESQUISA_PACIENTE, "Pesquisar paciente"),
-                    criarNavBtn(Rota.PROCESSO_PACIENTE, "Processo do paciente"),
+                    criarNavBtn(Rota.AGENDA, "📅  Agenda do dia"),
+                    criarNavBtn(Rota.PESQUISA_PACIENTE, "🔍  Pesquisar paciente"),
                     renovRow,
-                    criarNavBtn(Rota.HORARIO_TRABALHO, "Horário de trabalho")
+                    criarNavBtn(Rota.HORARIO_TRABALHO, "🕒  Horário de trabalho")
             );
         }
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Button btnSair = new Button("Terminar sessão");
-        btnSair.getStyleClass().add("btn-secondary");
+        Button btnSair = new Button("→  Terminar sessão");
+        btnSair.getStyleClass().add("nav-btn");
         btnSair.setMaxWidth(Double.MAX_VALUE);
         btnSair.setOnAction(e -> logoutLimpo.run());
 
@@ -196,38 +234,47 @@ public class MainShellView {
         return btn;
     }
 
+    private void marcarNavAtivo(Rota rota) {
+        navButtons.values().forEach(b -> b.getStyleClass().remove("nav-btn-active"));
+        Button ativo = navButtons.get(rota);
+        if (ativo != null) {
+            ativo.getStyleClass().add("nav-btn-active");
+        }
+    }
+
     private Node criarFooter() {
+        SessionManager session = SessionManager.getInstance();
+        String nome = session.getNome() != null ? session.getNome() : "Utilizador";
         Label status = new Label("• Ligado ao servidor");
         status.getStyleClass().add("badge-ok");
-        Label sessao = new Label("Sessão termina após 15 min sem atividade");
-        Label audit = new Label("Acessos registados para auditoria");
+        Label user = new Label("👤  " + nome + " • " + formatarPerfilDisplay(safePerfil()));
+        Label sessao = new Label("🕒  Sessão termina após 15 min sem atividade");
+        Label audit = new Label("🛡  Acessos registados para auditoria");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox footer = new HBox(16, status, sessao, spacer, audit);
+        Label versao = new Label("Smart Hospital Desktop • v1.0");
+        HBox footer = new HBox(18, status, user, sessao, audit, spacer, versao);
         footer.setAlignment(Pos.CENTER_LEFT);
         footer.getStyleClass().add("statusbar");
         return footer;
     }
 
     public void navegarPara(Rota rota) {
-        navButtons.values().forEach(b -> b.getStyleClass().remove("nav-btn-active"));
-        Button ativo = navButtons.get(rota);
-        if (ativo != null) {
-            ativo.getStyleClass().add("nav-btn-active");
-        }
-
         if (isPerfilPaciente() && !isRotaPaciente(rota)) {
-            rota = Rota.PACIENTE_CONSULTAS;
+            rota = Rota.PACIENTE_INICIO;
         }
+        marcarNavAtivo(rota);
 
         switch (rota) {
             case AGENDA -> {
-                lblTituloEcran.setText("Agenda do dia");
                 agendaPrescricaoView.carregarAgenda();
                 root.setCenter(agendaPrescricaoView.getRoot());
             }
-            case PESQUISA_PACIENTE -> {
-                lblTituloEcran.setText("Pesquisar paciente");
+            case NOVA_PRESCRICAO -> {
+                agendaPrescricaoView.setModo(AgendaPrescricaoView.Modo.PRESCRICAO);
+                root.setCenter(agendaPrescricaoView.getRoot());
+            }
+            case PESQUISA_PACIENTE, PROCESSO_PACIENTE -> {
                 if (isPerfilEnfermeiro()) {
                     enfermeiroView.carregar();
                     root.setCenter(enfermeiroView.getRoot());
@@ -235,47 +282,45 @@ public class MainShellView {
                     root.setCenter(processoPacienteView.getRoot());
                 }
             }
-            case PROCESSO_PACIENTE -> {
-                lblTituloEcran.setText("Processo do paciente");
-                root.setCenter(processoPacienteView.getRoot());
-            }
-            case NOVA_PRESCRICAO -> {
-                lblTituloEcran.setText("Nova prescrição");
-                root.setCenter(agendaPrescricaoView.getRoot());
-            }
             case RENOVACOES -> {
-                lblTituloEcran.setText("Pedidos de renovação");
                 renovacoesView.carregar();
                 root.setCenter(renovacoesView.getRoot());
+                atualizarContadorRenovacoes();
             }
             case HORARIO_TRABALHO -> {
-                lblTituloEcran.setText("Horário de trabalho");
                 horarioTrabalhoView.carregar();
                 root.setCenter(horarioTrabalhoView.getRoot());
             }
-            case ENFERMEIRO_PACIENTES -> {
-                lblTituloEcran.setText("Os meus pacientes");
+            case ENFERMEIRO_PACIENTES, ENFERMEIRO_LEITURA -> {
                 enfermeiroView.carregar();
                 root.setCenter(enfermeiroView.getRoot());
             }
-            case ENFERMEIRO_LEITURA -> {
-                lblTituloEcran.setText("Processo (só leitura)");
-                enfermeiroView.carregar();
-                root.setCenter(enfermeiroView.getRoot());
+            case PACIENTE_INICIO -> {
+                pacientePortalView.abrirSecao(PacientePortalView.Secao.INICIO);
+                root.setCenter(pacientePortalView.getRoot());
+            }
+            case PACIENTE_MARCAR -> {
+                pacientePortalView.abrirSecao(PacientePortalView.Secao.MARCAR_CONSULTA);
+                root.setCenter(pacientePortalView.getRoot());
             }
             case PACIENTE_CONSULTAS -> {
-                lblTituloEcran.setText("As minhas consultas");
                 pacientePortalView.abrirSecao(PacientePortalView.Secao.CONSULTAS);
                 root.setCenter(pacientePortalView.getRoot());
             }
             case PACIENTE_PRESCRICOES -> {
-                lblTituloEcran.setText("As minhas prescrições");
                 pacientePortalView.abrirSecao(PacientePortalView.Secao.PRESCRICOES);
                 root.setCenter(pacientePortalView.getRoot());
             }
             case PACIENTE_PROCESSO -> {
-                lblTituloEcran.setText("O meu processo");
                 pacientePortalView.abrirSecao(PacientePortalView.Secao.PROCESSO);
+                root.setCenter(pacientePortalView.getRoot());
+            }
+            case PACIENTE_NOTIFICACOES -> {
+                pacientePortalView.abrirSecao(PacientePortalView.Secao.NOTIFICACOES);
+                root.setCenter(pacientePortalView.getRoot());
+            }
+            case PACIENTE_DADOS -> {
+                pacientePortalView.abrirSecao(PacientePortalView.Secao.DADOS_PESSOAIS);
                 root.setCenter(pacientePortalView.getRoot());
             }
         }
@@ -310,12 +355,9 @@ public class MainShellView {
     }
 
     private void abrirModalAvisoSessao(Runnable logoutLimpo) {
-        if (avisoSessaoAberto) {
-            return;
-        }
+        if (avisoSessaoAberto) return;
         avisoSessaoAberto = true;
         SessionManager session = SessionManager.getInstance();
-
         FeedbackModals.mostrarAvisoSessao(
                 () -> {
                     avisoSessaoAberto = false;
@@ -329,8 +371,9 @@ public class MainShellView {
     }
 
     private void abrirNovaPrescricao(Long pacienteId, String nome) {
-        processoPacienteView.pesquisar(pacienteId != null ? String.valueOf(pacienteId) : null);
-        navegarPara(Rota.NOVA_PRESCRICAO);
+        marcarNavAtivo(Rota.NOVA_PRESCRICAO);
+        agendaPrescricaoView.abrirParaPaciente(pacienteId, nome);
+        root.setCenter(agendaPrescricaoView.getRoot());
     }
 
     private void atualizarContadorRenovacoes() {
@@ -341,16 +384,15 @@ public class MainShellView {
         try {
             int total = apiService.listarRenovacoesPendentes().size();
             lblRenovacoesBadge.setText(String.valueOf(total));
+            lblNotificacoesBadge.setText(String.valueOf(total));
         } catch (Exception ex) {
-            String msg = ex.getMessage() != null ? ex.getMessage() : "";
-            lblRenovacoesBadge.setText(msg.contains("404") ? "—" : "0");
+            lblRenovacoesBadge.setText("0");
+            lblNotificacoesBadge.setText("0");
         }
     }
 
     private static boolean isRotaPaciente(Rota rota) {
-        return rota == Rota.PACIENTE_CONSULTAS
-                || rota == Rota.PACIENTE_PRESCRICOES
-                || rota == Rota.PACIENTE_PROCESSO;
+        return rota.name().startsWith("PACIENTE_");
     }
 
     private static boolean isPerfilEnfermeiro() {
@@ -377,9 +419,7 @@ public class MainShellView {
 
     private static String iniciais(String nome) {
         String[] parts = nome.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
-        }
+        if (parts.length == 1) return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
         return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
     }
 }
