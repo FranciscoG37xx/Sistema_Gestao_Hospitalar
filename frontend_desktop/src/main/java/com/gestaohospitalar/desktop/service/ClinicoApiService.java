@@ -30,6 +30,10 @@ public class ClinicoApiService {
     public record ConsultaAgenda(Long id, Long pacienteId, String hora, String pacienteNome, String processo, String tipo, String estado) {}
     public record PedidoRenovacao(Long id, Long pacienteId, String pacienteNome, String medicamento, String posologia, String estado, String resumoClinico) {}
     public record BlocoHorario(Long id, String diaSemana, String inicio, String fim, int duracaoMinutos) {}
+    public record VagaDisponivel(Long id, String inicio, String fim, String estado) {}
+    public record ConsultaPaciente(Long id, String dataHora, String especialidade, String medico, String estado) {}
+    public record PrescricaoPaciente(Long id, String resumo, String validade, String estado) {}
+    public record PerfilUtente(String nome, String email, String numeroUtente, String dataNascimento, String morada, String codigoPostal, String localidade, String telefone) {}
 
     public static class SessaoExpiradaException extends RuntimeException {
         public SessaoExpiradaException(String message) { super(message); }
@@ -96,12 +100,83 @@ public class ClinicoApiService {
         return parsePacientesJson(response.body());
     }
 
+    public PerfilUtente obterDadosPaciente(Long pacienteId) throws IOException, InterruptedException {
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendGet(BASE_URL + "/patients/" + pacienteId, session);
+        validarResposta(response, session, "Não foi possível carregar os dados do utente.");
+        String body = response.body();
+        return new PerfilUtente(
+                firstNonBlank(extractJsonString(body, "nome"), session.getNome(), "Utente"),
+                firstNonBlank(extractJsonString(body, "email"), ""),
+                firstNonBlank(extractJsonString(body, "numeroUtente"), String.format("%09d", pacienteId)),
+                firstNonBlank(extractJsonString(body, "dataNascimento"), "—"),
+                firstNonBlank(extractJsonString(body, "morada"), ""),
+                firstNonBlank(extractJsonString(body, "codigoPostal"), ""),
+                firstNonBlank(extractJsonString(body, "localidade"), ""),
+                firstNonBlank(extractJsonString(body, "telefone"), extractJsonString(body, "telemovel"), "")
+        );
+    }
+
     public List<NotaClinica> listarNotasClinicasPaciente(Long pacienteId) throws IOException, InterruptedException {
         if (pacienteId == null) throw new IllegalArgumentException("O ID do paciente é obrigatório.");
         SessionManager session = exigirSessao();
         HttpResponse<String> response = sendGet(BASE_URL + "/patients/" + pacienteId + "/notes", session);
         validarResposta(response, session, "Não foi possível carregar as notas clínicas do paciente.");
         return parseNotasJson(response.body());
+    }
+
+    public List<ConsultaPaciente> listarConsultasPaciente(Long pacienteId) throws IOException, InterruptedException {
+        if (pacienteId == null) throw new IllegalArgumentException("O ID do paciente é obrigatório.");
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendGet(BASE_URL + "/patients/" + pacienteId + "/appointments", session);
+        validarResposta(response, session, "Não foi possível carregar as consultas do utente.");
+        return parseConsultasPacienteJson(response.body());
+    }
+
+    public List<PrescricaoPaciente> listarPrescricoesPaciente(Long pacienteId) throws IOException, InterruptedException {
+        if (pacienteId == null) throw new IllegalArgumentException("O ID do paciente é obrigatório.");
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendGet(BASE_URL + "/patients/prescriptions/" + pacienteId, session);
+        validarResposta(response, session, "Não foi possível carregar as prescrições do utente.");
+        return parsePrescricoesPacienteJson(response.body());
+    }
+
+    public List<VagaDisponivel> listarVagasMedicoData(Long medicoId, String dataIso) throws IOException, InterruptedException {
+        if (medicoId == null) throw new IllegalArgumentException("O ID do médico é obrigatório.");
+        if (dataIso == null || dataIso.isBlank()) throw new IllegalArgumentException("A data é obrigatória.");
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendGet(BASE_URL + "/slots/doctor/" + medicoId + "/" + dataIso.trim(), session);
+        validarResposta(response, session, "Não foi possível carregar as vagas disponíveis.");
+        return parseVagasJson(response.body());
+    }
+
+    public String marcarConsultaPaciente(Long vagaId, Long pacienteId) throws IOException, InterruptedException {
+        if (vagaId == null || pacienteId == null) throw new IllegalArgumentException("Vaga e utente são obrigatórios.");
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendJson("POST", BASE_URL + "/schedule/" + vagaId + "/" + pacienteId, "{}", session);
+        validarResposta(response, session, "Não foi possível marcar a consulta.");
+        return response.body();
+    }
+
+    public String cancelarConsultaPaciente(Long consultaId) throws IOException, InterruptedException {
+        if (consultaId == null) throw new IllegalArgumentException("O ID da consulta é obrigatório.");
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendJson("PUT", BASE_URL + "/schedule/" + consultaId + "/cancel", "{}", session);
+        validarResposta(response, session, "Não foi possível cancelar a consulta.");
+        return response.body();
+    }
+
+    public String remarcarConsultaPaciente(Long consultaId, Long novaVagaId) throws IOException, InterruptedException {
+        if (consultaId == null || novaVagaId == null) throw new IllegalArgumentException("Consulta e nova vaga são obrigatórias.");
+        SessionManager session = exigirSessao();
+        HttpResponse<String> response = sendJson(
+                "PUT",
+                BASE_URL + "/schedule/" + consultaId + "/reschedule/" + novaVagaId,
+                "{}",
+                session
+        );
+        validarResposta(response, session, "Não foi possível remarcar a consulta.");
+        return response.body();
     }
 
     public NotaClinica criarNotaClinica(Long medicoId, Long pacienteId, String texto) throws IOException, InterruptedException {
@@ -116,9 +191,9 @@ public class ClinicoApiService {
         String body = response.body();
         return new NotaClinica(
                 extractJsonLong(body, "id"),
-                firstNonBlank(extractJsonString(body, "texto"), texto.trim()),
-                firstNonBlank(extractJsonString(body, "autor"), "Médico #" + medicoId),
-                firstNonBlank(extractJsonString(body, "dataHora"), "")
+                firstNonBlank(extractJsonString(body, "texto"), extractJsonString(body, "conteudo"), texto.trim()),
+                firstNonBlank(extractJsonString(body, "autor"), extractJsonString(body, "medicoNome"), "Médico #" + medicoId),
+                firstNonBlank(extractJsonString(body, "dataHora"), extractJsonString(body, "createdAt"), extractJsonString(body, "data"), "")
         );
     }
 
@@ -134,9 +209,9 @@ public class ClinicoApiService {
         String body = response.body();
         return new NotaClinica(
                 firstNonNull(extractJsonLong(body, "id"), notaId),
-                firstNonBlank(extractJsonString(body, "texto"), texto.trim()),
-                firstNonBlank(extractJsonString(body, "autor"), "Clínico"),
-                firstNonBlank(extractJsonString(body, "dataHora"), "")
+                firstNonBlank(extractJsonString(body, "texto"), extractJsonString(body, "conteudo"), texto.trim()),
+                firstNonBlank(extractJsonString(body, "autor"), extractJsonString(body, "medicoNome"), "Clínico"),
+                firstNonBlank(extractJsonString(body, "dataHora"), extractJsonString(body, "createdAt"), extractJsonString(body, "data"), "")
         );
     }
 
@@ -240,8 +315,11 @@ public class ClinicoApiService {
 
     public void guardarEGerarVagas(Long medicoId, String payloadJson) throws IOException, InterruptedException {
         SessionManager session = exigirSessao();
-        HttpResponse<String> response = sendJson("POST", BASE_URL + HORARIOS_PATH + "/" + medicoId + "/gerar-vagas", payloadJson, session);
-        validarResposta(response, session, "Não foi possível guardar o horário e gerar vagas.");
+        String url = HORARIOS_PATH.startsWith("/schedules")
+                ? BASE_URL + HORARIOS_PATH + "/doctor/" + medicoId
+                : BASE_URL + HORARIOS_PATH + "/" + medicoId;
+        HttpResponse<String> response = sendJson("POST", url, payloadJson, session);
+        validarResposta(response, session, "Não foi possível guardar o horário de trabalho.");
     }
 
     private SessionManager exigirSessao() {
@@ -301,6 +379,94 @@ public class ClinicoApiService {
         }
     }
 
+    private static List<VagaDisponivel> parseVagasJson(String json) {
+        List<VagaDisponivel> out = new ArrayList<>();
+        for (String obj : splitJsonObjects(json)) {
+            Long id = extractJsonLong(obj, "id");
+            String inicio = firstNonBlank(extractJsonString(obj, "inicio"), extractJsonString(obj, "horaInicio"), "");
+            String fim = firstNonBlank(extractJsonString(obj, "fim"), extractJsonString(obj, "horaFim"), "");
+            String estado = firstNonBlank(extractJsonString(obj, "estado"), "DISPONIVEL");
+            if (id != null || !inicio.isBlank()) {
+                out.add(new VagaDisponivel(id, inicio, fim, estado));
+            }
+        }
+        return out;
+    }
+
+    private static List<ConsultaPaciente> parseConsultasPacienteJson(String json) {
+        List<ConsultaPaciente> out = new ArrayList<>();
+        for (String obj : splitJsonObjects(json)) {
+            Long id = extractJsonLong(obj, "id");
+            String dataHora = firstNonBlank(
+                    extractJsonString(obj, "horarioConsulta"),
+                    extractJsonString(obj, "dataHora"),
+                    extractJsonString(obj, "inicio"),
+                    extractJsonString(obj, "data"),
+                    ""
+            );
+            String especialidade = firstNonBlank(
+                    extractJsonString(obj, "especialidade"),
+                    extractJsonString(obj, "tipo"),
+                    ""
+            );
+            String medico = firstNonBlank(
+                    extractJsonString(obj, "medico"),
+                    extractJsonString(obj, "medicoNome"),
+                    ""
+            );
+            String estado = firstNonBlank(
+                    extractJsonString(obj, "estado"),
+                    extractJsonString(obj, "status"),
+                    "AGENDADA"
+            );
+            if (id != null || !dataHora.isBlank()) {
+                out.add(new ConsultaPaciente(id, dataHora, especialidade, medico, estado));
+            }
+        }
+        return out;
+    }
+
+    private static List<PrescricaoPaciente> parsePrescricoesPacienteJson(String json) {
+        List<PrescricaoPaciente> out = new ArrayList<>();
+        for (String obj : splitJsonObjects(json)) {
+            Long id = extractJsonLong(obj, "id");
+            String medicamento = firstNonBlank(
+                    extractJsonString(obj, "medicamento"),
+                    extractJsonString(obj, "nomeMedicamento"),
+                    extractJsonString(obj, "descricao"),
+                    extractJsonString(obj, "observacoes")
+            );
+            String posologia = firstNonBlank(
+                    extractJsonString(obj, "posologia"),
+                    extractJsonString(obj, "dose")
+            );
+            String alertaMsg = extractJsonString(obj, "mensagem");
+            String alertaNivel = extractJsonString(obj, "nivelAlerta");
+
+            String resumo;
+            if (medicamento != null && !medicamento.isBlank()) {
+                resumo = medicamento + (posologia != null && !posologia.isBlank() ? " • " + posologia : "");
+            } else if (alertaMsg != null && !alertaMsg.isBlank()) {
+                resumo = "Prescrição com alerta"
+                        + (alertaNivel != null && !alertaNivel.isBlank() ? " (" + alertaNivel + ")" : "")
+                        + ": " + alertaMsg;
+            } else {
+                resumo = "Prescrição clínica";
+            }
+
+            String validade = firstNonBlank(
+                    extractJsonString(obj, "validade"),
+                    extractJsonString(obj, "dataEmissao"),
+                    ""
+            );
+            String estado = firstNonBlank(extractJsonString(obj, "estado"), "ATIVA");
+            if (id != null || !resumo.isBlank()) {
+                out.add(new PrescricaoPaciente(id, resumo, validade, estado));
+            }
+        }
+        return out;
+    }
+
     private static List<PacienteAtribuido> parsePacientesJson(String json) {
         List<PacienteAtribuido> out = new ArrayList<>();
         for (String obj : splitJsonObjects(json)) {
@@ -320,9 +486,25 @@ public class ClinicoApiService {
         List<NotaClinica> out = new ArrayList<>();
         for (String obj : splitJsonObjects(json)) {
             Long id = extractJsonLong(obj, "id");
-            String texto = extractJsonString(obj, "texto");
+            String texto = firstNonBlank(
+                    extractJsonString(obj, "texto"),
+                    extractJsonString(obj, "conteudo"),
+                    extractJsonString(obj, "descricao")
+            );
+            String autor = firstNonBlank(
+                    extractJsonString(obj, "autor"),
+                    extractJsonString(obj, "medicoNome"),
+                    extractJsonString(obj, "nomeMedico"),
+                    "Clínico"
+            );
+            String dataHora = firstNonBlank(
+                    extractJsonString(obj, "dataHora"),
+                    extractJsonString(obj, "createdAt"),
+                    extractJsonString(obj, "data"),
+                    ""
+            );
             if (id != null || texto != null) {
-                out.add(new NotaClinica(id, texto, extractJsonString(obj, "autor"), extractJsonString(obj, "dataHora")));
+                out.add(new NotaClinica(id, texto, autor, dataHora));
             }
         }
         return out;
@@ -384,12 +566,15 @@ public class ClinicoApiService {
     private static List<BlocoHorario> parseHorariosJson(String json) {
         List<BlocoHorario> out = new ArrayList<>();
         for (String obj : splitJsonObjects(json)) {
-            Long dur = extractJsonLong(obj, "duracaoMinutos");
+            Long dur = firstNonNull(
+                    extractJsonLong(obj, "duracaoConsulta"),
+                    extractJsonLong(obj, "duracaoMinutos")
+            );
             out.add(new BlocoHorario(
                     extractJsonLong(obj, "id"),
                     firstNonBlank(extractJsonString(obj, "diaSemana"), "MONDAY"),
-                    firstNonBlank(extractJsonString(obj, "inicio"), "09:00"),
-                    firstNonBlank(extractJsonString(obj, "fim"), "12:00"),
+                    firstNonBlank(extractJsonString(obj, "horaInicio"), extractJsonString(obj, "inicio"), "09:00"),
+                    firstNonBlank(extractJsonString(obj, "horaFim"), extractJsonString(obj, "fim"), "12:00"),
                     dur != null ? dur.intValue() : 30
             ));
         }

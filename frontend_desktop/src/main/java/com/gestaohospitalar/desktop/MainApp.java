@@ -1,16 +1,15 @@
 package com.gestaohospitalar.desktop;
 
 import com.gestaohospitalar.desktop.controller.LoginController;
-import com.gestaohospitalar.desktop.controller.PacientesEnfermeiroController;
 import com.gestaohospitalar.desktop.service.ClinicoApiService;
 import com.gestaohospitalar.desktop.session.SessionManager;
-import com.gestaohospitalar.desktop.view.AgendaPrescricaoView;
 import com.gestaohospitalar.desktop.view.FeedbackDialogs;
 import com.gestaohospitalar.desktop.view.LoginView;
-import com.gestaohospitalar.desktop.view.PacientesEnfermeiroView;
+import com.gestaohospitalar.desktop.view.MainShellView;
 import java.net.URL;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -19,8 +18,7 @@ public class MainApp extends Application {
     private Stage stage;
     private ClinicoApiService apiService;
     private LoginView loginView;
-    private PacientesEnfermeiroView pacientesView;
-    private AgendaPrescricaoView agendaPrescricaoView;
+    private MainShellView mainShellView;
     private final AtomicBoolean avisoAberto = new AtomicBoolean(false);
 
     @Override
@@ -32,23 +30,16 @@ public class MainApp extends Application {
 
         SessionManager.getInstance().configurarCallbacks(
                 this::tratarAvisoInatividade,
-                () -> {
+                () -> Platform.runLater(() -> {
                     FeedbackDialogs.mostrarSessaoTerminada();
                     abrirLogin();
-                }
+                })
         );
 
-        this.loginView = new LoginView(
-                new LoginController(apiService, this::abrirVistaClinica)
-        );
+        LoginController loginController = new LoginController(apiService, this::abrirVistaClinica);
+        this.loginView = new LoginView(apiService, loginController, this::abrirVistaClinica);
 
-        this.pacientesView = new PacientesEnfermeiroView(
-                new PacientesEnfermeiroController(apiService, this::abrirLogin)
-        );
-
-        this.agendaPrescricaoView = new AgendaPrescricaoView(apiService, this::abrirLogin);
-
-        Scene scene = new Scene(loginView.getRoot(), 1120, 680);
+        Scene scene = new Scene(loginView.getRoot(), 1180, 720);
         URL cssUrl = getClass().getResource("/css/styles.css");
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
@@ -62,46 +53,62 @@ public class MainApp extends Application {
         if (!avisoAberto.compareAndSet(false, true)) {
             return;
         }
-        try {
-            boolean continuar = FeedbackDialogs.mostrarAvisoInatividade(segundosRestantes);
-            if (continuar) {
-                SessionManager.getInstance().renovarInatividade();
-            } else {
-                abrirLogin();
+        Platform.runLater(() -> {
+            try {
+                boolean continuar = FeedbackDialogs.mostrarAvisoInatividade(segundosRestantes);
+                if (continuar) {
+                    SessionManager.getInstance().renovarInatividade();
+                } else {
+                    abrirLogin();
+                }
+            } finally {
+                avisoAberto.set(false);
             }
-        } finally {
-            avisoAberto.set(false);
-        }
+        });
     }
 
     private void abrirVistaClinica() {
-        String perfil = SessionManager.getInstance().getPerfil();
-        if ("MEDICO".equalsIgnoreCase(perfil)) {
-            if (stage.getScene() != null) {
-                stage.getScene().setRoot(agendaPrescricaoView.getRoot());
-            }
-            stage.setTitle("Sistema de Gestão Hospitalar — Médico");
-            agendaPrescricaoView.carregarAgenda();
-            return;
-        }
+        Runnable acao = () -> {
+            String perfil = SessionManager.getInstance().getPerfil();
+            this.mainShellView = new MainShellView(apiService, this::abrirLogin);
 
-        if (stage.getScene() != null) {
-            stage.getScene().setRoot(pacientesView.getRoot());
-        }
-        if ("ENFERMEIRO".equalsIgnoreCase(perfil)) {
-            stage.setTitle("Sistema de Gestão Hospitalar — Enfermagem");
+            if (stage.getScene() != null) {
+                stage.getScene().setRoot(mainShellView.getRoot());
+            }
+
+            if ("MEDICO".equalsIgnoreCase(perfil)) {
+                stage.setTitle("Sistema de Gestão Hospitalar — Médico");
+                mainShellView.navegarPara(MainShellView.Rota.AGENDA);
+            } else if ("ENFERMEIRO".equalsIgnoreCase(perfil)) {
+                stage.setTitle("Sistema de Gestão Hospitalar — Enfermeiro");
+                mainShellView.navegarPara(MainShellView.Rota.ENFERMEIRO_PACIENTES);
+            } else {
+                stage.setTitle("Sistema de Gestão Hospitalar — Módulo Clínico");
+                mainShellView.navegarPara(MainShellView.Rota.AGENDA);
+            }
+        };
+
+        if (Platform.isFxApplicationThread()) {
+            acao.run();
         } else {
-            stage.setTitle("Sistema de Gestão Hospitalar — Módulo Clínico");
+            Platform.runLater(acao);
         }
-        pacientesView.carregar();
     }
 
     private void abrirLogin() {
-        SessionManager.getInstance().expirarSessao();
-        loginView.limparCampos();
-        stage.setTitle("Sistema de Gestão Hospitalar — Login");
-        if (stage.getScene() != null) {
-            stage.getScene().setRoot(loginView.getRoot());
+        Runnable acao = () -> {
+            SessionManager.getInstance().expirarSessao();
+            loginView.limparCampos();
+            stage.setTitle("Sistema de Gestão Hospitalar — Login");
+            if (stage.getScene() != null) {
+                stage.getScene().setRoot(loginView.getRoot());
+            }
+        };
+
+        if (Platform.isFxApplicationThread()) {
+            acao.run();
+        } else {
+            Platform.runLater(acao);
         }
     }
 

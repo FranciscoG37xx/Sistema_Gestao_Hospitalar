@@ -21,16 +21,23 @@ public class NovaPrescricaoDialog extends Dialog<String> {
         VBox content = new VBox(10);
         content.setPadding(new Insets(12));
 
+        boolean temBloqueante = false;
         for (AlertaClinicoDTO alerta : alertas) {
             Label lbl = new Label("[" + alerta.nivel() + "] " + alerta.titulo() + " — " + alerta.mensagem());
             lbl.setWrapText(true);
+            lbl.getStyleClass().add(alerta.bloqueante() ? "badge-danger" : "badge-warn");
             content.getChildren().add(lbl);
+            if (alerta.bloqueante()) {
+                temBloqueante = true;
+            }
         }
 
         CheckBox chkDose = new CheckBox("Tomei conhecimento dos avisos clínicos e assumo a prescrição");
         TextArea txtJustificacao = new TextArea();
-        txtJustificacao.setPromptText("Escreva a justificação clínica (obrigatória para avançar)...");
+        txtJustificacao.setPromptText("Justificação clínica (obrigatória para manter alerta bloqueante)...");
         txtJustificacao.setPrefRowCount(3);
+        txtJustificacao.setVisible(temBloqueante);
+        txtJustificacao.setManaged(temBloqueante);
 
         content.getChildren().addAll(chkDose, txtJustificacao);
         getDialogPane().setContent(content);
@@ -39,11 +46,12 @@ public class NovaPrescricaoDialog extends Dialog<String> {
         getDialogPane().getButtonTypes().addAll(emitirType, ButtonType.CANCEL);
 
         Button btnEmitir = (Button) getDialogPane().lookupButton(emitirType);
+        final boolean bloqueanteFinal = temBloqueante;
 
         Runnable validar = () -> {
-            boolean okCheck = chkDose.isSelected();
-            boolean okJust = !txtJustificacao.getText().trim().isEmpty();
-            btnEmitir.setDisable(!(okCheck && okJust));
+            boolean okDose = chkDose.isSelected();
+            boolean okJust = !bloqueanteFinal || !txtJustificacao.getText().trim().isEmpty();
+            btnEmitir.setDisable(!(okDose && okJust));
         };
 
         chkDose.selectedProperty().addListener((obs, o, n) -> validar.run());
