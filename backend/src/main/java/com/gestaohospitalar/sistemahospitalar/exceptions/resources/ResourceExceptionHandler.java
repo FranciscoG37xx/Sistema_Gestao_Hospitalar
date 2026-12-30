@@ -6,8 +6,6 @@ import com.gestaohospitalar.sistemahospitalar.exceptions.services.AccessDeniedEx
 import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
 import com.gestaohospitalar.sistemahospitalar.validacao.entities.dto.AlertaClinicoDTO;
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.coyote.Response;
-import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -61,10 +59,7 @@ public class ResourceExceptionHandler {
 
     @ExceptionHandler(ClinicalAlertException.class)
     public ResponseEntity<List<AlertaClinicoDTO>> clinicalAlert(ClinicalAlertException e, HttpServletRequest request) {
-        String error = "Clinical Alerts";
-        String message = "All alerts for this patient";
         HttpStatus status = HttpStatus.CONFLICT;
-        StandardError err = new StandardError(Instant.now(), status.value(), error, message, request.getRequestURI());
 
         List<AlertaClinico> list = e.getAlertasClinico();
         List<AlertaClinicoDTO> listDTO = list.stream().map(x -> new AlertaClinicoDTO(x)).collect(Collectors.toList());

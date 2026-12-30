@@ -3,9 +3,7 @@ package com.gestaohospitalar.desktop.controller;
 import com.gestaohospitalar.desktop.service.ClinicoApiService;
 import com.gestaohospitalar.desktop.service.ClinicoApiService.LoginResult;
 import com.gestaohospitalar.desktop.session.SessionManager;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import javafx.application.Platform;
 
 public class LoginController {
 
@@ -17,47 +15,24 @@ public class LoginController {
         this.onLoginSucesso = onLoginSucesso;
     }
 
-    public void autenticar(
-            String email,
-            String password,
-            Runnable onInicio,
-            Runnable onFim,
-            Consumer<String> onErro
-    ) {
-        if (onInicio != null) {
-            onInicio.run();
+    public void autenticar(String email, String password,
+                           Runnable onStart,
+                           Runnable onFinish,
+                           Consumer<String> onErro) {
+        if (onStart != null) onStart.run();
+        try {
+            LoginResult res = apiService.login(email, password);
+            SessionManager.getInstance().iniciarSessao(
+                    res.userId(),
+                    res.token(),
+                    res.nome(),
+                    res.perfil()
+            );
+            if (onLoginSucesso != null) onLoginSucesso.run();
+        } catch (Exception ex) {
+            if (onErro != null) onErro.accept(ex.getMessage());
+        } finally {
+            if (onFinish != null) onFinish.run();
         }
-
-        CompletableFuture.runAsync(() -> {
-            try {
-                LoginResult resultado = apiService.login(email, password);
-                SessionManager.getInstance().iniciarSessao(
-                        resultado.token(),
-                        resultado.nome(),
-                        resultado.perfil()
-                );
-
-                Platform.runLater(() -> {
-                    if (onFim != null) {
-                        onFim.run();
-                    }
-                    if (onLoginSucesso != null) {
-                        onLoginSucesso.run();
-                    }
-                });
-            } catch (Exception ex) {
-                String mensagem = (ex.getMessage() != null && !ex.getMessage().isBlank())
-                        ? ex.getMessage()
-                        : "Não foi possível iniciar sessão.";
-                Platform.runLater(() -> {
-                    if (onFim != null) {
-                        onFim.run();
-                    }
-                    if (onErro != null) {
-                        onErro.accept(mensagem);
-                    }
-                });
-            }
-        });
     }
 }

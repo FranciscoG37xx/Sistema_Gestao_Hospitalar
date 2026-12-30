@@ -1,6 +1,5 @@
 package com.gestaohospitalar.sistemahospitalar.validacao.entities.dto;
 
-import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
 import com.gestaohospitalar.sistemahospitalar.validacao.entities.enums.NivelAlerta;
 
@@ -15,14 +14,11 @@ public class AlertaClinicoDTO {
     private String regra;
     private String mensagem;
 
-
-
     public AlertaClinicoDTO() {}
 
-    public AlertaClinicoDTO (AlertaClinico obj) {
-
+    public AlertaClinicoDTO(AlertaClinico obj) {
         this.justificacao = obj.getJustificacao();
-        if(obj.getMedico() != null) {
+        if (obj.getMedico() != null) {
             this.medico = obj.getMedico().getNome();
         }
         this.confirmadoEm = obj.getConfirmadoEm();

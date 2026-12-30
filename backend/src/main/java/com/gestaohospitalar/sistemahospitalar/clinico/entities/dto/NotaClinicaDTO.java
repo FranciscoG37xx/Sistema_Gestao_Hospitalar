@@ -1,8 +1,6 @@
 package com.gestaohospitalar.sistemahospitalar.clinico.entities.dto;
 
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
-import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
-
 import java.io.Serializable;
 import java.time.LocalDateTime;
 

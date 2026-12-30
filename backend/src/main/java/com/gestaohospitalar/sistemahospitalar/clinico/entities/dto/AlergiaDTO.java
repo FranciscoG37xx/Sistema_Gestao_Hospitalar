@@ -2,7 +2,6 @@ package com.gestaohospitalar.sistemahospitalar.clinico.entities.dto;
 
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.Alergia;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.enums.Gravidade;
-import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Substancia;
 
 public class AlergiaDTO {
 

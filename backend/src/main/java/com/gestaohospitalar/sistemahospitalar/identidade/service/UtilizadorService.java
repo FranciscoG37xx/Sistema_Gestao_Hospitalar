@@ -2,12 +2,9 @@ package com.gestaohospitalar.sistemahospitalar.identidade.service;
 
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Utilizador;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.UtilizadorRepository;
-import jdk.jshell.execution.Util;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class UtilizadorService {

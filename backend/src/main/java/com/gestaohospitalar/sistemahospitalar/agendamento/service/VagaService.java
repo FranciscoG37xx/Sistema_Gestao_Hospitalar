@@ -1,5 +1,6 @@
 package com.gestaohospitalar.sistemahospitalar.agendamento.service;
 
+import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Vaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.enums.EstadoVaga;
 import com.gestaohospitalar.sistemahospitalar.agendamento.repository.VagaRepository;
@@ -7,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
@@ -36,17 +38,15 @@ public class VagaService {
 
         LocalDate localDate = LocalDate.now().with(TemporalAdjusters.nextOrSame(horario.getDiaSemana()));
 
-
         // To repeat to the whole month
-        for(int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
 
             // To be verified if when month ends, it gets to the next
-            LocalDate sameDayOfWeek = localDate.plusDays(i*7);
+            LocalDate sameDayOfWeek = localDate.plusDays(i * 7);
             // To start at the same time in the beginning of every week
             LocalDateTime startSlot = sameDayOfWeek.atTime(horario.getHoraInicio());
             LocalDateTime endSlot = startSlot.plusMinutes(horario.getDuracaoConsulta());
             LocalDateTime endShift = sameDayOfWeek.atTime(horario.getHoraFim());
-
 
             while (!startSlot.plusMinutes(horario.getDuracaoConsulta()).isAfter(endShift)) {
                 boolean isDuplicated = repo.existsByMedicoIdAndFimAfterAndInicioBefore(horario.getMedico().getId(), startSlot, endSlot);
@@ -55,17 +55,12 @@ public class VagaService {
                 startSlot = startSlot.plus(horario.getDuracaoConsulta(), ChronoUnit.MINUTES);
                 endSlot = endSlot.plus(horario.getDuracaoConsulta(), ChronoUnit.MINUTES);
 
-                if(!isDuplicated) {
-
+                if (!isDuplicated) {
                     vagas.add(vaga);
-
                     repo.save(vaga);
-                };
+                }
             }
-
         }
-
-
 
         return vagas;
     }
@@ -74,8 +69,8 @@ public class VagaService {
 
         List<Vaga> freeSlots = repo.findByHorarioTrabalhoIdAndEstado(horario.getId(), EstadoVaga.LIVRE);
 
-        for(Vaga v : freeSlots) {
-            if(v.getInicio().getDayOfWeek() != horario.getDiaSemana() || v.getInicio().toLocalTime().isBefore(horario.getHoraInicio()) || v.getFim().toLocalTime().isAfter(horario.getHoraFim())) {
+        for (Vaga v : freeSlots) {
+            if (v.getInicio().getDayOfWeek() != horario.getDiaSemana() || v.getInicio().toLocalTime().isBefore(horario.getHoraInicio()) || v.getFim().toLocalTime().isAfter(horario.getHoraFim())) {
                 v.setEstado(EstadoVaga.BLOQUEADA);
                 repo.save(v);
             }

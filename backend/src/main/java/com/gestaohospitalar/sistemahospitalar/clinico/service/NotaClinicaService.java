@@ -1,7 +1,6 @@
 package com.gestaohospitalar.sistemahospitalar.clinico.service;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
-import com.gestaohospitalar.sistemahospitalar.agendamento.entities.HorarioTrabalho;
 import com.gestaohospitalar.sistemahospitalar.agendamento.service.ConsultaService;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.NotaClinica;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
@@ -10,12 +9,10 @@ import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.NotaClinicaDT
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.NotaClinicaRepository;
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.RevisaoNotaRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
-import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
 import com.gestaohospitalar.sistemahospitalar.identidade.service.MedicoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 

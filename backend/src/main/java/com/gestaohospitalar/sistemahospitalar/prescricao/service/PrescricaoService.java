@@ -2,7 +2,6 @@ package com.gestaohospitalar.sistemahospitalar.prescricao.service;
 
 import com.gestaohospitalar.sistemahospitalar.agendamento.entities.Consulta;
 import com.gestaohospitalar.sistemahospitalar.agendamento.service.ConsultaService;
-import com.gestaohospitalar.sistemahospitalar.clinico.entities.Alergia;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.ClinicalAlertException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;

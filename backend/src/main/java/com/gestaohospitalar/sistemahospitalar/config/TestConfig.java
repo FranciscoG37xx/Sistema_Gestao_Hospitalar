@@ -26,7 +26,6 @@ import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Medicamento;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Substancia;
 import com.gestaohospitalar.sistemahospitalar.prescricao.repository.MedicamentoRepository;
 import com.gestaohospitalar.sistemahospitalar.prescricao.repository.SubstanciaRepository;
-import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;

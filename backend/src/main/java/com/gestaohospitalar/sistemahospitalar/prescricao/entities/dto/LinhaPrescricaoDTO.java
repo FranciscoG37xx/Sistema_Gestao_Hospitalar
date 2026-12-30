@@ -1,13 +1,8 @@
 package com.gestaohospitalar.sistemahospitalar.prescricao.entities.dto;
 
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.LinhaPrescricao;
-import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Medicamento;
-import jakarta.persistence.*;
-
-import java.util.Objects;
 
 public class LinhaPrescricaoDTO {
-
 
     private Long id;
     private String dose;

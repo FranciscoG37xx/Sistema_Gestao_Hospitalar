@@ -1,15 +1,14 @@
 package com.gestaohospitalar.sistemahospitalar.identidade.service;
 
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.ProcessoClinico;
-import com.gestaohospitalar.sistemahospitalar.clinico.entities.dto.ProcessoClinicoDTO;
 import com.gestaohospitalar.sistemahospitalar.clinico.repository.AtribuicaoClinicaRepository;
 import com.gestaohospitalar.sistemahospitalar.exceptions.services.AccessDeniedException;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Medico;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.Paciente;
+import com.gestaohospitalar.sistemahospitalar.identidade.entities.RegistoAcesso;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.PacienteRepository;
 import com.gestaohospitalar.sistemahospitalar.identidade.repository.RegistoAcessoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -46,21 +45,30 @@ public class PacienteService {
 
         Medico medico = medicoService.findById(doctorId);
 
-        boolean isThereAnyClinicalProcess = atribuicaoClinicaRepository.existsByProfissionalSaudeIdAndProcessoClinicoId(doctorId, paciente.getProcessoClinico().getId());
+        boolean isThereAnyClinicalProcess = atribuicaoClinicaRepository
+                .existsByProfissionalSaudeIdAndProcessoClinicoId(
+                        doctorId,
+                        paciente.getProcessoClinico().getId()
+                );
 
         ProcessoClinico processoClinico = paciente.getProcessoClinico();
 
-        RegistoAcesso registoAcesso = new RegistoAcesso(null, LocalDateTime.now(), "VIEW", "CLINICAL_PROCESS", isThereAnyClinicalProcess, medico, processoClinico);
+        RegistoAcesso registoAcesso = new RegistoAcesso(
+                null,
+                LocalDateTime.now(),
+                "VIEW",
+                "CLINICAL_PROCESS",
+                isThereAnyClinicalProcess,
+                medico,
+                processoClinico
+        );
 
         registoAcessoRepository.save(registoAcesso);
 
-        if(isThereAnyClinicalProcess) {
+        if (isThereAnyClinicalProcess) {
             return processoClinico;
         } else {
             throw new AccessDeniedException(paciente);
         }
     }
-    
 }
-
-

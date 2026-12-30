@@ -4,7 +4,6 @@ import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.dto.LinhaPrescricaoDTO;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.dto.PrescricaoDTO;
 import com.gestaohospitalar.sistemahospitalar.prescricao.service.PrescricaoService;
-import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

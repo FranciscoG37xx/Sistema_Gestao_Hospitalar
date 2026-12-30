@@ -3,7 +3,6 @@ package com.gestaohospitalar.sistemahospitalar.identidade.entities;
 import com.gestaohospitalar.sistemahospitalar.clinico.entities.AtribuicaoClinica;
 import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
 import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 
 import java.util.HashSet;
