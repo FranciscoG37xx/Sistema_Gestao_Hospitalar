@@ -27,7 +27,7 @@ import com.gestaohospitalar.sistemahospitalar.identidade.repository.Especialidad
 
 abstract class AgendamentoTestBase {
 
-    private static final AtomicInteger SEQ = new AtomicInteger();
+    private static final AtomicInteger SEQ = new AtomicInteger(java.util.concurrent.ThreadLocalRandom.current().nextInt(10000000, 90000000));
 
     @Autowired
     protected ConsultaService consultaService;
@@ -55,7 +55,6 @@ abstract class AgendamentoTestBase {
     @BeforeEach
     void criarDadosBase() {
         int n = SEQ.incrementAndGet();
-        criarDadosBase();
         especialidade = especialidadeRepo.save(new Especialidade(null, "Especialidade " + n));
         medico = medicoRepo.save(new Medico(null, "Medico " + n, "medico" + n + "@test.pt", "x", true, "C" + n));
         horario = horarioRepo.save(new HorarioTrabalho(null, DayOfWeek.MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0), 30, true, medico));

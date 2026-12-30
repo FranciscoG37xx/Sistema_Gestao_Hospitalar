@@ -18,15 +18,19 @@ public class PedidoListaEspera implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "data_pedido", nullable = false)
     private LocalDateTime dataPedido;
+    @Column(name = "data_inicio", nullable = false)
     private LocalDate dataInicio;
+    @Column(name = "data_fim", nullable = false)
     private LocalDate dataFim;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private EstadoPedidoEspera estado;
 
     @ManyToOne
-    @JoinColumn(name= "paciente_id")
+    @JoinColumn(name = "paciente_id", nullable = false)
     private Paciente paciente ;
 
     @ManyToOne

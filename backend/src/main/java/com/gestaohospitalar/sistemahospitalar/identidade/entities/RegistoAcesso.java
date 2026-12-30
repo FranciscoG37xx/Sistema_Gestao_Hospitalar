@@ -12,13 +12,17 @@ public class RegistoAcesso {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "data_hora", nullable = false)
     private LocalDateTime dataHora;
+    @Column(nullable = false, length = 50)
     private String acao;
+    @Column(nullable = false, length = 200)
     private String recurso;
+    @Column(nullable = false)
     private boolean permitido;
 
     @ManyToOne
-    @JoinColumn(name = "utilizador_id")
+    @JoinColumn(name = "utilizador_id", nullable = false)
     private Utilizador utilizador;
 
     @ManyToOne

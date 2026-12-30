@@ -17,15 +17,19 @@ public class Vaga implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
     private LocalDateTime inicio;
+    @Column(nullable = false)
     private LocalDateTime fim;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private EstadoVaga estado;
     @Version
+    @Column(nullable = false)
     private Long versao;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "medico_id", nullable = false)
     private Medico medico;
 
     @ManyToOne

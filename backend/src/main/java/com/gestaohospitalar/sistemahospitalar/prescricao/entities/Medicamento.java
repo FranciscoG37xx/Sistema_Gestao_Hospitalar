@@ -11,15 +11,22 @@ public class Medicamento {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 150)
     private String nome;
+    @Column(nullable = false, length = 50)
     private String dosagem;
+    @Column(name = "dose_max_diaria_mg", nullable = false)
     private int doseMaxDiariaMg;
 
     @OneToMany(mappedBy = "medicamento")
     private Set<LinhaPrescricao> linhaPrescricao = new HashSet<>();
 
-    @ManyToMany
-    @JoinTable(name = "tb_medicamento_substancia")
+        @ManyToMany
+        @JoinTable(
+            name = "medicamento_substancia",
+            joinColumns = @JoinColumn(name = "medicamento_id"),
+            inverseJoinColumns = @JoinColumn(name = "substancia_id")
+        )
     private Set<Substancia> substancia = new HashSet<>();
 
     public Medicamento() {

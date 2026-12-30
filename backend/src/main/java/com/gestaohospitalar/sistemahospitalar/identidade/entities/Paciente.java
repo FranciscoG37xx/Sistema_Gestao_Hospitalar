@@ -12,9 +12,14 @@ import java.util.Set;
 @Entity
 public class Paciente extends Utilizador {
 
+    @Column(name = "numero_utente", nullable = false, length = 20, unique = true)
     private String numeroUtente;
+    @Column(name = "data_nascimento", nullable = false)
     private LocalDate dataNascimento;
+    @Column(length = 9, unique = true)
     private String nif;
+    @Column(length = 20)
+    private String telefone;
 
     @Embedded
     private Morada morada;
@@ -22,8 +27,7 @@ public class Paciente extends Utilizador {
     @OneToMany(mappedBy = "paciente")
     private Set<Consulta> consultas = new HashSet<>();
 
-    @OneToOne
-    @JoinColumn(name = "processoClinico_id")
+    @OneToOne(mappedBy = "paciente")
     private ProcessoClinico processoClinico;
 
     public Paciente() {}
@@ -34,7 +38,7 @@ public class Paciente extends Utilizador {
         this.dataNascimento = dataNascimento;
         this.nif = nif;
         this.morada = morada;
-        this.processoClinico = processoClinico;
+        setProcessoClinico(processoClinico);
     }
 
 
@@ -62,6 +66,14 @@ public class Paciente extends Utilizador {
         this.nif = nif;
     }
 
+    public String getTelefone() {
+        return telefone;
+    }
+
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
+    }
+
     public Morada getMorada() {
         return morada;
     }
@@ -80,6 +92,9 @@ public class Paciente extends Utilizador {
 
     public void setProcessoClinico(ProcessoClinico processoClinico) {
         this.processoClinico = processoClinico;
+        if (processoClinico != null && processoClinico.getPaciente() != this) {
+            processoClinico.setPaciente(this);
+        }
     }
 }
 

@@ -50,6 +50,7 @@ public class ConsultaService {
         return obj.get();
     }
 
+    @Transactional
     public Consulta schedule(Long vagaId, Long pacienteId, Long especialidadeId) {
         Especialidade especialidade = especialidadeService.findById(especialidadeId);
         return criarConsulta(vagaId, pacienteId, especialidade);
@@ -86,7 +87,8 @@ public class ConsultaService {
         consulta.setEstado(EstadoConsulta.CANCELADA);
         vaga.setEstado(EstadoVaga.LIVRE);
 
-        repo.save(consulta);
+        // Release the unique active slot before inserting a replacement.
+        repo.saveAndFlush(consulta);
         atribuirVagaLibertada(vaga);
 
         return consulta;
@@ -115,7 +117,8 @@ public class ConsultaService {
         consulta.setEstado(EstadoConsulta.CANCELADA);
         vaga.setEstado(EstadoVaga.LIVRE);
 
-        repo.save(consulta);
+        // Release the unique active slot before inserting a replacement.
+        repo.saveAndFlush(consulta);
 
         Consulta newConsulta = new Consulta(null, EstadoConsulta.AGENDADA, LocalDateTime.now(), false, newVaga, newVaga.getMedico(), paciente, especialidade);
 

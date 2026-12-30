@@ -18,15 +18,17 @@ public class NotaClinica implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String texto;
+    @Column(name = "criada_em", nullable = false)
     private LocalDateTime criadaEm;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "medico_id", nullable = false)
     private Medico medico;
 
     @ManyToOne
-    @JoinColumn(name = "processo_clinico_id")
+    @JoinColumn(name = "processo_clinico_id", nullable = false)
     private ProcessoClinico processoClinico;
 
     @OneToMany(mappedBy = "notaClinica")

@@ -10,16 +10,19 @@ public class LinhaPrescricao {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 50)
     private String dose;
+    @Column(nullable = false, length = 150)
     private String posologia;
+    @Column(name = "duracao_dias", nullable = false)
     private int duracaoDias;
 
     @ManyToOne
-    @JoinColumn(name = "prescricao_id")
+    @JoinColumn(name = "prescricao_id", nullable = false)
     private Prescricao prescricao;
 
     @ManyToOne
-    @JoinColumn(name = "medicamento_id")
+    @JoinColumn(name = "medicamento_id", nullable = false)
     private Medicamento medicamento;
 
     public LinhaPrescricao() {

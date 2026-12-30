@@ -14,19 +14,24 @@ public class AlertaClinico {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 500)
     private String mensagem;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 12)
     private NivelAlerta nivel;
+    @Column(nullable = false, length = 60)
     private String regra;
+    @Column(length = 1000)
     private String justificacao;
+    @Column(name = "confirmado_em")
     private LocalDateTime confirmadoEm;
 
     @ManyToOne
-    @JoinColumn(name = "prescricao_id")
+    @JoinColumn(name = "prescricao_id", nullable = false)
     private Prescricao prescricao;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "justificado_por_id")
     private Medico medico;
 
     public AlertaClinico() {

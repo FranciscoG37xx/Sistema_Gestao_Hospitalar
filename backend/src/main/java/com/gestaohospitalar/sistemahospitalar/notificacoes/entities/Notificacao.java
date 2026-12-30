@@ -16,16 +16,23 @@ public class Notificacao implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne
-    @JoinColumn(name = "utilizador_id")
+    @JoinColumn(name = "utilizador_id", nullable = false)
     private Utilizador utilizador;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 25)
     private TipoNotificacao tipo ;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private Prioridade prioridade ;
+    @Column(nullable = false, length = 150)
     private String titulo ;
+    @Column(nullable = false, length = 500)
     private String mensagem ;
+    @Column(length = 255)
     private String link ;
+    @Column(nullable = false)
     private boolean lida ;
+    @Column(name = "criada_em", nullable = false)
     private LocalDateTime criadaEm ;
 
     public Notificacao() {

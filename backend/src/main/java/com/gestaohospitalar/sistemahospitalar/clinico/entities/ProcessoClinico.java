@@ -17,10 +17,13 @@ public class ProcessoClinico implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 20, unique = true)
     private String numeroProcesso;
+    @Column(nullable = false)
     private LocalDate dataAbertura;
 
-    @OneToOne(mappedBy = "processoClinico")
+    @OneToOne(optional = false)
+    @JoinColumn(name = "paciente_id", nullable = false, unique = true)
     private Paciente paciente;
 
     @OneToMany(mappedBy = "processoClinico")
@@ -77,6 +80,9 @@ public class ProcessoClinico implements Serializable {
 
     public void setPaciente(Paciente paciente) {
         this.paciente = paciente;
+        if (paciente != null && paciente.getProcessoClinico() != this) {
+            paciente.setProcessoClinico(this);
+        }
     }
 
     public Set<NotaClinica> getNotaClinica() {

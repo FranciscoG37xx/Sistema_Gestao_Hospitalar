@@ -15,11 +15,16 @@ abstract public class Utilizador implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, length = 150)
     private String nome;
+    @Column(nullable = false, length = 190, unique = true)
     private String email;
+    @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
+    @Column(nullable = false)
     private boolean ativo;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private Perfil perfil;
 
     public Utilizador() {}

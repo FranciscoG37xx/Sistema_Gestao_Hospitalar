@@ -4,7 +4,8 @@ REM Uso:  backup.bat [ficheiro_saida.sql]
 REM Pede a palavra-passe no terminal. mysqldump tem de estar no PATH (XAMPP: C:\xampp\mysql\bin).
 set HOST=localhost
 set USER=root
-set DB=hospital
+set DB=%DB_NAME%
+if not defined DB set DB=hospital
 set OUT=%1
 if "%OUT%"=="" set OUT=backup_%DB%.sql
 

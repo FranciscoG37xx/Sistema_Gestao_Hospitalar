@@ -14,16 +14,19 @@ public class Diagnostico implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "codigo_cid", nullable = false, length = 10)
     private String codigoCID;
+    @Column(nullable = false, length = 255)
     private String descricao;
+    @Column(nullable = false)
     private LocalDate data;
 
     @ManyToOne
-    @JoinColumn(name = "processo_clinico_id")
+    @JoinColumn(name = "processo_clinico_id", nullable = false)
     private ProcessoClinico processoClinico;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "medico_id", nullable = false)
     private Medico medico;
 
     public Diagnostico() {

@@ -15,15 +15,17 @@ public class Alergia implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
     private Gravidade gravidade;
+    @Column(length = 500)
     private String observacoes;
 
     @ManyToOne
-    @JoinColumn(name = "processo_clinico_id")
+    @JoinColumn(name = "processo_clinico_id", nullable = false)
     private ProcessoClinico processoClinico;
 
     @ManyToOne
-    @JoinColumn(name = "substancia_id")
+    @JoinColumn(name = "substancia_id", nullable = false)
     private Substancia substancia;
 
     public Alergia() {

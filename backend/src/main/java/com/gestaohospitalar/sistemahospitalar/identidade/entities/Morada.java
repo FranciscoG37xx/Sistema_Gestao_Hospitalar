@@ -9,8 +9,11 @@ import java.util.Objects;
 public class Morada implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    @jakarta.persistence.Column(length = 150)
     private String rua;
+    @jakarta.persistence.Column(name = "codigo_postal", length = 10)
     private String codigoPostal;
+    @jakarta.persistence.Column(length = 80)
     private String localidade;
 
     public Morada() {

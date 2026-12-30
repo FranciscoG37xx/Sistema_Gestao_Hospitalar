@@ -22,20 +22,23 @@ public class Consulta implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 25)
     private EstadoConsulta estado;
+    @Column(name = "criada_em", nullable = false)
     private LocalDateTime criadaEm;
+    @Column(name = "lembrete_enviado", nullable = false)
     private boolean lembreteEnviado;
 
     @ManyToOne
-    @JoinColumn(name = "vaga_id")
+    @JoinColumn(name = "vaga_id", nullable = false)
     private Vaga vaga;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "medico_id", nullable = false)
     private Medico medico;
 
     @ManyToOne
-    @JoinColumn(name = "paciente_id")
+    @JoinColumn(name = "paciente_id", nullable = false)
     private Paciente paciente;
 
     @OneToMany(mappedBy = "consulta")

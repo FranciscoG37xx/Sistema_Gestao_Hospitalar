@@ -14,11 +14,13 @@ public class RevisaoNota implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "texto_anterior", nullable = false, columnDefinition = "TEXT")
     private String textoAnterior;
+    @Column(name = "alterada_em", nullable = false)
     private LocalDateTime alteradaEm;
 
     @ManyToOne
-    @JoinColumn(name = "nota_clinica_id")
+    @JoinColumn(name = "nota_clinica_id", nullable = false)
     private NotaClinica notaClinica;
 
     @ManyToOne

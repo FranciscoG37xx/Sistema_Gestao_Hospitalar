@@ -12,15 +12,16 @@ public class AtribuicaoClinica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @jakarta.persistence.Column(nullable = false)
     private LocalDate dataInicio;
     private LocalDate dataFim;
 
     @ManyToOne
-    @JoinColumn(name = "processo_clinico_id")
+    @JoinColumn(name = "processo_clinico_id", nullable = false)
     private ProcessoClinico processoClinico;
 
     @ManyToOne
-    @JoinColumn(name = "profissional_saude_id")
+    @JoinColumn(name = "profissional_id", nullable = false)
     private ProfissionalSaude profissionalSaude;
 
     public AtribuicaoClinica() {

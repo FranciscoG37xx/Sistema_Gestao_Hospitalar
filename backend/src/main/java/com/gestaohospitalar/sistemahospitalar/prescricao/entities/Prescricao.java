@@ -19,25 +19,28 @@ public class Prescricao {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "data_emissao")
     private LocalDateTime dataEmissao;
     private LocalDate validade;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 12)
     private EstadoPrescricao estado;
+    @Column(nullable = false)
     private boolean renovavel;
 
     @OneToMany(mappedBy = "prescricao")
     private Set<LinhaPrescricao> linhaPrescricao = new HashSet<>();
 
     @ManyToOne
-    @JoinColumn(name = "consulta_id")
+    @JoinColumn(name = "consulta_id", nullable = false)
     private Consulta consulta;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "medico_id", nullable = false)
     private Medico medico;
 
     @ManyToOne
-    @JoinColumn(name = "processo_clinico_id")
+    @JoinColumn(name = "processo_clinico_id", nullable = false)
     private ProcessoClinico processoClinico;
 
     @OneToMany(mappedBy = "prescricao")

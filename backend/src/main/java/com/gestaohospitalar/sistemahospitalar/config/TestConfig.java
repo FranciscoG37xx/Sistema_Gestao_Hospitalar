@@ -98,20 +98,17 @@ public class TestConfig implements CommandLineRunner {
         ProcessoClinico pc1 = new ProcessoClinico(null, "13122", LocalDate.now());
         ProcessoClinico pc2 = new ProcessoClinico(null, "16122", LocalDate.now());
 
-        processoClinicoRepo.saveAll(Arrays.asList(pc1, pc2));
-
-
-
-        Alergia a1 = new Alergia(null, Gravidade.GRAVE, "Reação anafilática em 2020", pc1);
-
-        a1.setSubstancia(s1);
-
-        alergiaRepository.save(a1);
-
-        Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", encoder.encode("1010"), true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1, pc1);
-        Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", encoder.encode("1011"), true, "11239183", LocalDate.parse("2001-03-12"), "213982713", m1, pc2);
+        Paciente p1 = new Paciente(null, "Maria", "maria@gmail.com", encoder.encode("1010"), true, "15476621", LocalDate.parse("1999-10-19"), "250854856", m1, null);
+        Paciente p2 = new Paciente(null, "Fabio", "fabio@gmail.com", encoder.encode("1011"), true, "11239183", LocalDate.parse("2001-03-12"), "213982713", m1, null);
 
         pacienteRepository.saveAll(Arrays.asList(p1, p2));
+        p1.setProcessoClinico(pc1);
+        p2.setProcessoClinico(pc2);
+        processoClinicoRepo.saveAll(Arrays.asList(pc1, pc2));
+
+        Alergia a1 = new Alergia(null, Gravidade.GRAVE, "Reação anafilática em 2020", pc1);
+        a1.setSubstancia(s1);
+        alergiaRepository.save(a1);
 
 
         Especialidade e1 = new Especialidade(null, "Cardiologia");

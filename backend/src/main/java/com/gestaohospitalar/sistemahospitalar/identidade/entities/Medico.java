@@ -11,6 +11,7 @@ import com.gestaohospitalar.sistemahospitalar.identidade.entities.enums.Perfil;
 import com.gestaohospitalar.sistemahospitalar.prescricao.entities.Prescricao;
 import com.gestaohospitalar.sistemahospitalar.validacao.entities.AlertaClinico;
 import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
@@ -22,8 +23,12 @@ import java.util.Set;
 public class Medico extends ProfissionalSaude{
 
 
-    @ManyToMany
-    @JoinTable(name = "tb_medico_especialidade")
+        @ManyToMany
+        @JoinTable(
+            name = "medico_especialidade",
+            joinColumns = @JoinColumn(name = "medico_id"),
+            inverseJoinColumns = @JoinColumn(name = "especialidade_id")
+        )
     private Set<Especialidade> especialidade = new HashSet<>();
 
     @JsonIgnore

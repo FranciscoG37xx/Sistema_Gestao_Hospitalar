@@ -18,14 +18,20 @@ public class HorarioTrabalho implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "dia_semana", nullable = false, length = 9)
     private DayOfWeek diaSemana;
+    @Column(name = "hora_inicio", nullable = false)
     private LocalTime horaInicio;
+    @Column(name = "hora_fim", nullable = false)
     private LocalTime horaFim;
+    @Column(name = "duracao_consulta_min", nullable = false)
     private int duracaoConsulta;
+    @Column(nullable = false)
     private boolean ativo;
 
     @ManyToOne
-    @JoinColumn(name = "medico_id")
+    @JoinColumn(name = "medico_id", nullable = false)
     private Medico medico;
 
     @JsonIgnore
